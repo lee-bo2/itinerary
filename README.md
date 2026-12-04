@@ -4,7 +4,7 @@
 
 | 폴더 | 여행 |
 |---|---|
-| [`osaka/`](osaka/) | 오사카 2박 3일 ('26.12.15–17) · 일정은 `osaka/site-data.json`만 고치면 반영 |
+| [`osaka/`](osaka/) | 오사카 2박 3일 ('26.12.15–17) · 일정은 `osaka/index.html` 안의 데이터 블록만 고치면 반영 |
 | [`okinawa/`](okinawa/) | 오키나와 4박 5일 ('26.8.31–9.4) · 원본: lee-bo2/okinawa-itinerary |
 
 - 지도: Google Maps (오사카는 임베드 지도 + 일정별 📍, 오키나와는 핀 → 구글지도 길찾기)

@@ -162,6 +162,360 @@
   <div class="foot"><b>메리 크리스마스, 오사카 🎄</b><br>즐거운 여행 되세요</div>
 </div>
 
+<!-- 일정 데이터: 여기만 고치면 페이지에 반영됨 -->
+<script type="application/json" id="site-data">
+{
+  "trip": {
+    "title": "오사카 2박 3일",
+    "startDate": "2026-12-15",
+    "endDate": "2026-12-17",
+    "travelers": [
+      "보보",
+      "채린"
+    ],
+    "concept": "낮에는 일본 감성 쇼핑하고 맛있는 거 먹기! 저녁에는 크리스마스 야경 보면서 술 한잔",
+    "budgetPerPersonKRW": {
+      "min": 350000,
+      "max": 500000,
+      "excludes": [
+        "항공",
+        "쇼핑"
+      ]
+    }
+  },
+  "flights": [
+    {
+      "type": "outbound",
+      "airline": "파라타항공",
+      "flightNo": "WE0511",
+      "date": "2026-12-15",
+      "depart": {
+        "airport": "ICN",
+        "terminal": "T1",
+        "time": "08:55"
+      },
+      "arrive": {
+        "airport": "KIX",
+        "terminal": "T1",
+        "time": "10:45"
+      },
+      "baggage": "15kg"
+    },
+    {
+      "type": "return",
+      "airline": "파라타항공",
+      "flightNo": "WE0514",
+      "date": "2026-12-17",
+      "depart": {
+        "airport": "KIX",
+        "terminal": "T1",
+        "time": "18:35"
+      },
+      "arrive": {
+        "airport": "ICN",
+        "terminal": "T1",
+        "time": "20:35"
+      },
+      "baggage": "15kg"
+    }
+  ],
+  "hotel": {
+    "id": "hotel",
+    "status": "confirmed",
+    "name": "GRIDS PREMIUM HOTEL OSAKA NAMBA",
+    "nameKo": "그리즈 프리미엄 호텔 오사카 난바",
+    "room": "스탠다드 트윈룸",
+    "guests": 2,
+    "nights": 2,
+    "checkIn": {
+      "date": "2026-12-15",
+      "from": "15:00",
+      "until": "24:00"
+    },
+    "checkOut": {
+      "date": "2026-12-17",
+      "from": "06:00",
+      "until": "11:00"
+    },
+    "address": "〒556-0011 大阪府大阪市浪速区難波中1-7-7",
+    "phone": "+81-6-6641-5801",
+    "freeCancelUntil": "2026-12-12",
+    "lat": 34.6647549,
+    "lng": 135.4987477,
+    "mapQuery": "GRIDS PREMIUM HOTEL OSAKA NAMBA"
+  },
+  "days": [
+    {
+      "day": 1,
+      "date": "2026-12-15",
+      "weekday": "화",
+      "emoji": "🍜",
+      "title": "난바 먹방 & 밤 분위기",
+      "items": [
+        {
+          "time": "10:45",
+          "title": "간사이공항 도착",
+          "mapQuery": "Kansai International Airport Terminal 1"
+        },
+        {
+          "time": "11:30",
+          "end": "12:30",
+          "title": "입국 및 난바 이동",
+          "note": "난카이선 약 40분",
+          "mapQuery": "Nankai Namba Station"
+        },
+        {
+          "time": "12:30",
+          "title": "호텔 짐 맡기기",
+          "refId": "hotel",
+          "mapQuery": "GRIDS PREMIUM HOTEL OSAKA NAMBA"
+        },
+        {
+          "time": "13:00",
+          "title": "구로몬시장 점심 & 먹방",
+          "mapQuery": "Kuromon Ichiba Market Osaka",
+          "optional": {
+            "title": "스시 스에히로",
+            "name": "すし処 黒門 寿恵廣",
+            "note": "수요일 휴무"
+          }
+        },
+        {
+          "time": "14:30",
+          "title": "난바CITY 쇼핑",
+          "note": "민준이 옷",
+          "place": {
+            "name": "MARKEY'S なんばCITY店",
+            "detail": "南館 1F カーニバルモール",
+            "address": "大阪市中央区難波5-1-60",
+            "verified": true
+          },
+          "mapQuery": "Namba CITY South Building"
+        },
+        {
+          "time": "16:00",
+          "title": "호텔 체크인 및 휴식",
+          "refId": "hotel",
+          "mapQuery": "GRIDS PREMIUM HOTEL OSAKA NAMBA"
+        },
+        {
+          "time": "17:30",
+          "title": "도톤보리 산책 & 글리코상",
+          "mapQuery": "Glico Sign Dotonbori"
+        },
+        {
+          "time": "19:00",
+          "title": "저녁 이자카야"
+        },
+        {
+          "time": "20:30",
+          "title": "우라난바 술집 투어",
+          "mapQuery": "Ura Namba Osaka"
+        },
+        {
+          "time": "22:00",
+          "title": "분위기 좋은 칵테일바"
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "date": "2026-12-16",
+      "weekday": "수",
+      "emoji": "🛍️",
+      "title": "패션·화장품 쇼핑 + 크리스마스 야경",
+      "items": [
+        {
+          "time": "09:30",
+          "title": "아침 및 카페"
+        },
+        {
+          "time": "10:30",
+          "title": "신사이바시 쇼핑",
+          "tags": [
+            "유니클로",
+            "GU",
+            "다이마루 화장품"
+          ],
+          "mapQuery": "Daimaru Shinsaibashi"
+        },
+        {
+          "time": "12:30",
+          "title": "점심"
+        },
+        {
+          "time": "14:00",
+          "title": "아메리카무라",
+          "tags": [
+            "스트릿 패션",
+            "빈티지숍"
+          ],
+          "mapQuery": "Amerikamura Osaka"
+        },
+        {
+          "time": "15:30",
+          "title": "호리에 오렌지스트리트",
+          "tags": [
+            "편집숍",
+            "소품숍"
+          ],
+          "mapQuery": "Horie Orange Street Osaka"
+        },
+        {
+          "time": "17:00",
+          "title": "카페 타임"
+        },
+        {
+          "time": "17:30",
+          "end": "19:00",
+          "title": "나카노시마 크리스마스 일루미네이션",
+          "note": "OSAKA 빛의 르네상스 2026 (12/11–25) · 프로젝션 매핑 17:30–21:30, 7분 영상 12분 간격, 무료",
+          "tags": [
+            "빛의 르네상스",
+            "프로젝션 매핑",
+            "강변 야경"
+          ],
+          "mapQuery": "Osaka City Central Public Hall"
+        },
+        {
+          "time": "19:30",
+          "title": "저녁 식사",
+          "optional": {
+            "title": "철판구이 도요시마케",
+            "name": "鉄板 豊島家",
+            "note": "도톤보리, 17:30–22:00, 예약 권장"
+          }
+        },
+        {
+          "time": "21:00",
+          "title": "술집 2차"
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "date": "2026-12-17",
+      "weekday": "목",
+      "emoji": "✈️",
+      "title": "개인 일정 + 마지막 쇼핑 & 귀국",
+      "items": [
+        {
+          "time": "09:00",
+          "title": "조식 및 체크아웃",
+          "note": "호텔에 짐 보관",
+          "refId": "hotel",
+          "mapQuery": "GRIDS PREMIUM HOTEL OSAKA NAMBA"
+        },
+        {
+          "time": "10:00",
+          "title": "신사이바시 이동"
+        },
+        {
+          "time": "11:00",
+          "end": "13:00",
+          "title": "개인 일정",
+          "private": true
+        },
+        {
+          "time": "13:00",
+          "title": "점심"
+        },
+        {
+          "time": "14:00",
+          "title": "난바 마지막 쇼핑",
+          "tags": [
+            "돈키호테",
+            "드럭스토어",
+            "기념품·화장품"
+          ],
+          "mapQuery": "Don Quijote Dotonbori"
+        },
+        {
+          "time": "15:00",
+          "end": "15:30",
+          "title": "숙소에서 짐 찾고 공항 이동",
+          "refId": "hotel",
+          "mapQuery": "GRIDS PREMIUM HOTEL OSAKA NAMBA"
+        },
+        {
+          "time": "16:00",
+          "end": "16:30",
+          "title": "간사이공항 도착",
+          "note": "면세 환급 세관 먼저 → 수하물 위탁",
+          "mapQuery": "Kansai International Airport Terminal 1"
+        },
+        {
+          "time": "18:35",
+          "title": "오사카 출발 ✈️"
+        },
+        {
+          "time": "20:35",
+          "title": "인천 도착"
+        }
+      ],
+      "warning": "개인 일정이 늦어지면 마지막 쇼핑은 줄이고 공항 이동을 우선하기!"
+    }
+  ],
+  "shopping": [
+    {
+      "for": "민준이",
+      "emoji": "👶",
+      "items": [
+        "MARKEY'S 난바CITY",
+        "유니클로 키즈",
+        "겨울 외출복",
+        "내복",
+        "기본템"
+      ],
+      "note": "22개월, 일본 사이즈 90 기준"
+    },
+    {
+      "for": "우리",
+      "emoji": "👗",
+      "items": [
+        "GU",
+        "아메리카무라 빈티지숍",
+        "호리에 편집숍",
+        "다이마루 화장품"
+      ]
+    },
+    {
+      "for": "궈니",
+      "emoji": "🍶",
+      "items": [
+        "위스키",
+        "사케"
+      ],
+      "note": "주류 면세: 합계 2L 이하 + US$400 이하"
+    },
+    {
+      "for": "공통",
+      "emoji": "🛍️",
+      "items": [
+        "돈키호테",
+        "드럭스토어",
+        "기념품 및 간식"
+      ]
+    }
+  ],
+  "food": [
+    "구로몬 시장 해산물",
+    "도톤보리 타코야키",
+    "오코노미야키 & 네기야키",
+    "야키토리와 일본 생맥주",
+    "우라난바 이자카야",
+    "신사이바시 칵테일바",
+    "스시(스에히로)",
+    "철판구이(도요시마케)"
+  ],
+  "tips": [
+    "면세는 '26.11월부터 리펀드 방식: 세금 포함 결제 → 출국 시 공항 세관 확인 후 환급 (같은 매장·하루 세전 5,000엔 이상)",
+    "공항에서는 세관(면세 확인) 먼저, 그다음 수하물 위탁",
+    "영수증·물건은 기내 또는 세관 확인 전까지 꼭 보관",
+    "호텔 무료 취소는 12/12까지 · 체크인 전·체크아웃 후 짐 보관 가능"
+  ]
+}
+</script>
 <script>
 (function(){
   var esc = function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
@@ -184,8 +538,7 @@
     window.scrollTo({top:$('maintab').offsetTop,behavior:'smooth'});
   });
 
-  fetch('site-data.json').then(function(r){return r.json();}).then(render)
-    .catch(function(){ $('days').innerHTML='<p class="sec">일정을 불러오지 못했어요. 새로고침해 주세요.</p>'; });
+  render(JSON.parse($('site-data').textContent));
 
   function render(D){
     var T=D.trip, H=D.hotel, F=D.flights;
