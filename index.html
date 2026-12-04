@@ -3,29 +3,273 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>오사카 여행</title>
+<title>채린이와 오사카 2박 3일 · 12/15–12/17</title>
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"/>
 <style>
-  :root{--ink:#1a1a1a;--gray-600:#666;--gray-100:#f2f2f2;--line:#eaeaea;--paper:#fff;}
+  :root{
+    --ink:#1a1a1a;--gray-900:#222;--gray-600:#666;--gray-400:#8a8a8a;
+    --gray-200:#e5e5e5;--gray-100:#f2f2f2;--line:#eaeaea;--paper:#fff;
+  }
   *{box-sizing:border-box;margin:0;padding:0;}
-  body{font-family:'Pretendard','Apple SD Gothic Neo',-apple-system,sans-serif;background:#f7f7f5;color:var(--ink);line-height:1.55;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'Pretendard','Apple SD Gothic Neo',-apple-system,sans-serif;
+    background:#f7f7f5;color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;}
   .wrap{max-width:480px;margin:0 auto;background:var(--paper);min-height:100vh;}
-  .hero{padding:44px 28px 32px;}
-  .hero h1{font-size:28px;}
-  #map{display:block;width:100%;height:300px;border:0;background:#eee;}
-  .maplabel{font-size:14px;color:var(--gray-600);padding:11px 28px;background:var(--gray-100);border-bottom:1px solid var(--line);}
+  button{font-family:inherit;-webkit-tap-highlight-color:transparent;}
+
+  /* HERO : 크리스마스 밤 무드 */
+  .hero{padding:44px 28px 30px;position:relative;overflow:hidden;color:#fff;
+    background:linear-gradient(165deg,#101f3b 0%,#203456 50%,#3d5270 100%);}
+  .hero .lights{position:absolute;inset:0;pointer-events:none;}
+  .hero .lights i{position:absolute;width:6px;height:6px;border-radius:50%;
+    background:#ffd76a;box-shadow:0 0 10px 3px rgba(255,215,106,.55);animation:tw 3.2s ease-in-out infinite;}
+  .hero .lights i:nth-child(2n){background:#ff8a8a;box-shadow:0 0 10px 3px rgba(255,138,138,.5);animation-delay:1.1s;}
+  .hero .lights i:nth-child(3n){background:#9be7c4;box-shadow:0 0 10px 3px rgba(155,231,196,.5);animation-delay:2s;}
+  @keyframes tw{0%,100%{opacity:.35}50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.hero .lights i{animation:none;opacity:.8;}}
+  .hero .eyebrow{position:relative;font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:700;margin-bottom:14px;opacity:.85;}
+  .hero h1{position:relative;font-size:32px;font-weight:800;letter-spacing:-1px;line-height:1.15;}
+  .hero .dates{position:relative;font-size:15px;margin-top:12px;font-weight:600;}
+  .hero .concept{position:relative;font-size:14px;margin-top:8px;opacity:.85;}
+  .hero .meta{position:relative;margin-top:20px;display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;
+    padding-top:18px;border-top:1px solid rgba(255,255,255,.28);}
+  .hero .meta b{font-weight:700;}
+  .dday{display:inline-block;margin-left:8px;font-size:13px;font-weight:800;padding:2px 9px;border-radius:999px;
+    background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);}
+
+  /* MAIN TABS */
+  .maintab{position:sticky;top:0;z-index:40;display:flex;background:rgba(255,255,255,.96);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);}
+  .maintab button{flex:1;appearance:none;border:0;background:none;cursor:pointer;min-height:48px;
+    font-size:15px;font-weight:700;color:var(--gray-400);position:relative;transition:color .25s ease;}
+  .maintab button.on{color:var(--ink);}
+  .maintab button::after{content:"";position:absolute;left:50%;right:50%;bottom:-1px;height:2px;
+    background:var(--ink);transition:left .25s ease,right .25s ease;}
+  .maintab button.on::after{left:22%;right:22%;}
+  .view[hidden]{display:none;}
+
+  /* MAP (Google embed) */
+  #map{display:block;height:300px;width:100%;border:0;background:#eee;scroll-margin-top:48px;}
+  .maplabel{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    font-size:14px;color:var(--gray-600);padding:10px 28px;background:var(--gray-100);border-bottom:1px solid var(--line);}
+  .maplabel b{color:var(--ink);font-weight:700;}
+  .maplabel a{flex:0 0 auto;font-size:13px;font-weight:800;color:var(--ink);text-decoration:none;
+    border-bottom:1.5px solid var(--ink);min-height:24px;display:inline-flex;align-items:center;}
+
+  /* DAY NAV */
+  .daynav{position:sticky;top:48px;z-index:30;display:flex;gap:6px;padding:9px 14px;
+    background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);overflow-x:auto;}
+  .daynav::-webkit-scrollbar{display:none;}
+  .daynav a{flex:0 0 auto;font-size:14px;font-weight:700;color:var(--gray-600);text-decoration:none;
+    padding:7px 14px;border-radius:999px;background:var(--gray-100);white-space:nowrap;transition:background .3s,color .3s;}
+  .daynav a.active{color:#fff;background:var(--c);}
+
+  /* TIMELINE */
+  .days{padding:8px 0 24px;}
+  .day{position:relative;padding:22px 28px 6px 68px;scroll-margin-top:104px;--c:#1a1a1a;--c-soft:#f2f2f2;}
+  .d1,.daynav a[data-day="1"]{--c:#0ca678;--c-soft:#e6f7f1;}
+  .d2,.daynav a[data-day="2"]{--c:#1c7ed6;--c-soft:#e7f1fb;}
+  .d3,.daynav a[data-day="3"]{--c:#e8590c;--c-soft:#fff0e6;}
+  .day::before{content:"";position:absolute;left:35px;top:0;bottom:0;width:1.5px;background:var(--gray-200);}
+  .day:last-child::before{bottom:auto;height:30px;}
+  .dot{position:absolute;left:27px;top:25px;width:17px;height:17px;border-radius:50%;
+    background:var(--c);border:2px solid #fff;box-shadow:0 0 0 2px var(--c);z-index:2;}
+  .daynum{position:absolute;left:0;top:22px;width:24px;text-align:right;font-size:13px;font-weight:800;color:var(--c);}
+  .daytag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.6px;color:#fff;background:var(--c);
+    padding:2px 8px;border-radius:5px;margin-bottom:7px;}
+  .daytitle{font-size:19px;font-weight:800;letter-spacing:-.4px;margin-bottom:8px;}
+  .steps{list-style:none;}
+  .steps li{position:relative;padding:7px 0 7px 15px;border-bottom:1px solid var(--gray-100);}
+  .steps li:last-child{border-bottom:0;}
+  .steps li::before{content:"";position:absolute;left:0;top:16px;width:5px;height:5px;border-radius:50%;background:var(--c);}
+  .row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+  .st{font-size:15px;color:var(--gray-900);}
+  .st .t{font-weight:800;font-variant-numeric:tabular-nums;color:var(--c);margin-right:6px;}
+  .sub{font-size:14px;color:var(--gray-600);margin-top:2px;}
+  .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;}
+  .tags span{font-size:12px;font-weight:700;color:var(--c);background:var(--c-soft);padding:2px 7px;border-radius:4px;}
+  .opt{font-size:14px;margin-top:5px;color:var(--gray-600);}
+  .opt b{color:var(--ink);}
+  .private .st{color:var(--gray-400);}
+  .pin{flex:0 0 auto;appearance:none;border:1px solid var(--gray-200);background:#fff;cursor:pointer;
+    width:44px;height:44px;margin:-6px -8px -6px 0;border-radius:50%;font-size:17px;line-height:1;}
+  .pin.on{border-color:var(--c);background:var(--c-soft);}
+  .warn{margin-top:10px;font-size:14px;font-weight:700;color:#c92a2a;background:#fff5f5;padding:9px 12px;border-radius:8px;}
+  .stay{display:inline-flex;align-items:center;gap:7px;margin-top:10px;font-size:14px;font-weight:700;
+    color:var(--c);background:var(--c-soft);padding:7px 13px;border-radius:8px;}
+
+  /* CARDS */
+  .sec{padding:22px 28px 4px;}
+  .sec h3{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray-400);margin-bottom:12px;font-weight:700;}
+  .card{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px;}
+  .card h4{font-size:16px;font-weight:800;letter-spacing:-.3px;margin-bottom:6px;}
+  .card .kv{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:4px 0;}
+  .card .kv span:first-child{color:var(--gray-600);flex:0 0 auto;}
+  .card .kv span:last-child{text-align:right;font-variant-numeric:tabular-nums;}
+  .card .note{font-size:14px;color:var(--gray-600);margin-top:6px;}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+  .chips span{font-size:14px;padding:5px 11px;border-radius:999px;background:var(--gray-100);}
+  .tips{list-style:none;}
+  .tips li{font-size:14px;padding:8px 0 8px 18px;position:relative;border-bottom:1px solid var(--gray-100);}
+  .tips li::before{content:"✓";position:absolute;left:0;font-weight:800;color:#0ca678;}
+  a.tel{color:var(--ink);}
+
+  .foot{text-align:center;font-size:14px;color:var(--gray-400);padding:20px 28px 40px;}
+  .foot b{color:var(--gray-600);}
 </style>
 </head>
 <body>
 <div class="wrap">
+
   <header class="hero">
-    <h1>오사카 여행</h1>
-    <p>날짜 미정 · 일정 준비 중</p>
+    <div class="lights" aria-hidden="true">
+      <i style="top:22px;right:34px"></i><i style="top:48px;right:78px"></i><i style="top:16px;right:122px"></i>
+      <i style="top:70px;right:28px"></i><i style="top:40px;right:160px"></i><i style="top:84px;right:110px"></i>
+    </div>
+    <div class="eyebrow">Christmas Trip · Osaka</div>
+    <h1 id="title">오사카 2박 3일</h1>
+    <div class="dates"><span id="dates"></span><span class="dday" id="dday" hidden></span></div>
+    <div class="concept" id="concept"></div>
+    <div class="meta" id="meta"></div>
   </header>
-  <!-- Google Maps 임베드 (API 키 불필요) -->
-  <iframe id="map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-    src="https://maps.google.com/maps?q=Osaka%20Japan&z=12&output=embed" title="오사카 지도"></iframe>
-  <div class="maplabel">📍 일정이 정해지면 장소를 추가할게요</div>
+
+  <div class="maintab" id="maintab" role="tablist">
+    <button type="button" data-view="plan" class="on">일정</button>
+    <button type="button" data-view="shop">쇼핑·먹방</button>
+    <button type="button" data-view="info">항공·숙소</button>
+  </div>
+
+  <div class="view" id="v-plan">
+    <iframe id="map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="구글 지도"></iframe>
+    <div class="maplabel"><span>📍 <b id="mapname">숙소</b></span><a id="maplink" target="_blank" rel="noopener">구글지도에서 열기 ↗</a></div>
+    <nav class="daynav" id="daynav"></nav>
+    <div class="days" id="days"></div>
+  </div>
+
+  <div class="view" id="v-shop" hidden>
+    <div class="sec"><h3>쇼핑 리스트</h3><div id="shopping"></div></div>
+    <div class="sec"><h3>먹고 마실 것</h3><div class="card"><div class="chips" id="food"></div></div></div>
+  </div>
+
+  <div class="view" id="v-info" hidden>
+    <div class="sec"><h3>항공</h3><div id="flights"></div></div>
+    <div class="sec"><h3>숙소</h3><div id="hotel"></div></div>
+    <div class="sec"><h3>예산</h3><div id="budget"></div></div>
+    <div class="sec"><h3>꿀팁</h3><ul class="tips" id="tips"></ul></div>
+  </div>
+
+  <div class="foot"><b>메리 크리스마스, 오사카 🎄</b><br>즐거운 여행 되세요</div>
 </div>
+
+<script>
+(function(){
+  var esc = function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+  var md = function(d){var p=d.split('-');return (+p[1])+'/'+(+p[2]);};
+  var embed = function(q){return 'https://maps.google.com/maps?q='+encodeURIComponent(q)+'&z=15&hl=ko&output=embed';};
+  var gurl = function(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);};
+  var $ = function(id){return document.getElementById(id);};
+
+  function setMap(q,label){
+    $('map').src = embed(q);
+    $('mapname').textContent = label;
+    $('maplink').href = gurl(q);
+  }
+
+  // 탭
+  $('maintab').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    [].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});
+    ['plan','shop','info'].forEach(function(v){$('v-'+v).hidden = v!==b.dataset.view;});
+    window.scrollTo({top:$('maintab').offsetTop,behavior:'smooth'});
+  });
+
+  fetch('site-data.json').then(function(r){return r.json();}).then(render)
+    .catch(function(){ $('days').innerHTML='<p class="sec">일정을 불러오지 못했어요. 새로고침해 주세요.</p>'; });
+
+  function render(D){
+    var T=D.trip, H=D.hotel, F=D.flights;
+    // HERO
+    $('title').textContent = T.title;
+    $('dates').textContent = T.startDate.replace(/-/g,'.')+'('+D.days[0].weekday+') - '+md(T.endDate)+'('+D.days[D.days.length-1].weekday+')';
+    $('concept').textContent = T.concept;
+    $('meta').innerHTML = '<span>'+esc(T.travelers.join(' · '))+'</span><span>'+esc(F[0].airline)+' <b>'+esc(F.map(function(f){return f.flightNo;}).join(' / '))+'</b></span>';
+    var diff = Math.ceil((new Date(T.startDate+'T00:00:00+09:00') - Date.now())/864e5);
+    if(diff>0){ $('dday').textContent='D-'+diff; $('dday').hidden=false; }
+    document.title = T.title+' · '+md(T.startDate)+'–'+md(T.endDate);
+
+    // DAYS
+    $('daynav').innerHTML = D.days.map(function(d){
+      return '<a href="#day'+d.day+'" data-day="'+d.day+'">'+md(d.date)+' '+esc(d.weekday)+'</a>';}).join('');
+    $('days').innerHTML = D.days.map(function(d,i){
+      var last = i===D.days.length-1;
+      return '<section class="day d'+d.day+'" id="day'+d.day+'">'
+        +'<div class="daynum">0'+d.day+'</div><div class="dot"></div>'
+        +'<div class="daytag">'+md(d.date)+' '+esc(d.weekday)+'</div>'
+        +'<h2 class="daytitle">'+esc(d.emoji)+' '+esc(d.title)+'</h2>'
+        +'<ul class="steps">'+d.items.map(function(it){
+          var t = esc(it.time)+(it.end?'–'+esc(it.end):'');
+          var body = '<div class="st"><span class="t">'+t+'</span>'+esc(it.title)+'</div>';
+          if(it.place) body += '<div class="sub">'+esc(it.place.name)+' · '+esc(it.place.detail)+'</div>';
+          if(it.note) body += '<div class="sub">'+esc(it.note)+'</div>';
+          if(it.tags) body += '<div class="tags">'+it.tags.map(function(g){return '<span>'+esc(g)+'</span>';}).join('')+'</div>';
+          if(it.optional) body += '<div class="opt">💡 추천 <b>'+esc(it.optional.title)+'</b> ('+esc(it.optional.name)+') · '+esc(it.optional.note)+'</div>';
+          var pin = it.mapQuery ? '<button type="button" class="pin" data-q="'+esc(it.mapQuery)+'" data-n="'+esc(it.title)+'" aria-label="'+esc(it.title)+' 지도에서 보기">📍</button>' : '';
+          return '<li'+(it.private?' class="private"':'')+'><div class="row"><div>'+body+'</div>'+pin+'</div></li>';
+        }).join('')+'</ul>'
+        +(d.warning?'<div class="warn">⚠ '+esc(d.warning)+'</div>':'')
+        +(!last?'<div class="stay">🏨 '+esc(H.nameKo)+' ('+d.day+'/'+H.nights+'박)</div>':'')
+        +'</section>';
+    }).join('');
+
+    // 지도 핀 → 구글 임베드 교체
+    setMap(H.mapQuery, H.nameKo);
+    $('days').addEventListener('click',function(e){
+      var b=e.target.closest('.pin'); if(!b) return;
+      document.querySelectorAll('.pin.on').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on');
+      setMap(b.dataset.q, b.dataset.n);
+      $('map').scrollIntoView({behavior:'smooth',block:'start'});
+    });
+
+    // 현재 보고 있는 날짜 하이라이트
+    var links = $('daynav').querySelectorAll('a');
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(en){ if(en.isIntersecting){
+        links.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+en.target.id);});
+      }});
+    },{rootMargin:'-110px 0px -60% 0px'});
+    document.querySelectorAll('.day').forEach(function(s){io.observe(s);});
+
+    // 쇼핑·먹방
+    $('shopping').innerHTML = D.shopping.map(function(s){
+      return '<div class="card"><h4>'+esc(s.emoji)+' '+esc(s.for)+'</h4><div class="chips">'
+        +s.items.map(function(x){return '<span>'+esc(x)+'</span>';}).join('')+'</div>'
+        +(s.note?'<div class="note">'+esc(s.note)+'</div>':'')+'</div>';}).join('');
+    $('food').innerHTML = D.food.map(function(x){return '<span>'+esc(x)+'</span>';}).join('');
+
+    // 항공·숙소
+    $('flights').innerHTML = F.map(function(f){
+      return '<div class="card"><h4>'+(f.type==='outbound'?'가는 편':'오는 편')+' · '+esc(f.flightNo)+'</h4>'
+        +'<div class="kv"><span>날짜</span><span>'+md(f.date)+'</span></div>'
+        +'<div class="kv"><span>출발</span><span>'+esc(f.depart.airport)+' '+esc(f.depart.terminal)+' '+esc(f.depart.time)+'</span></div>'
+        +'<div class="kv"><span>도착</span><span>'+esc(f.arrive.airport)+' '+esc(f.arrive.terminal)+' '+esc(f.arrive.time)+'</span></div>'
+        +'<div class="kv"><span>위탁수하물</span><span>'+esc(f.baggage)+'</span></div></div>';}).join('');
+    $('hotel').innerHTML = '<div class="card"><h4>'+esc(H.nameKo)+'</h4>'
+      +'<div class="note" style="margin:0 0 6px">'+esc(H.name)+'</div>'
+      +'<div class="kv"><span>객실</span><span>'+esc(H.room)+' · '+H.guests+'인 · '+H.nights+'박</span></div>'
+      +'<div class="kv"><span>체크인</span><span>'+md(H.checkIn.date)+' '+esc(H.checkIn.from)+'~'+esc(H.checkIn.until)+'</span></div>'
+      +'<div class="kv"><span>체크아웃</span><span>'+md(H.checkOut.date)+' ~'+esc(H.checkOut.until)+'</span></div>'
+      +'<div class="kv"><span>주소</span><span>'+esc(H.address)+'</span></div>'
+      +'<div class="kv"><span>전화</span><span><a class="tel" href="tel:'+esc(H.phone)+'">'+esc(H.phone)+'</a></span></div>'
+      +'<div class="kv"><span>무료 취소</span><span>'+md(H.freeCancelUntil)+'까지</span></div>'
+      +'<div class="note"><a class="tel" target="_blank" rel="noopener" href="'+gurl(H.mapQuery)+'">구글지도에서 길찾기 ↗</a></div></div>';
+    var B=T.budgetPerPersonKRW;
+    $('budget').innerHTML = '<div class="card"><div class="kv"><span>1인 예상</span><span><b>'
+      +(B.min/1e4)+'~'+(B.max/1e4)+'만원</b></span></div><div class="note">'+esc(B.excludes.join('·'))+' 제외</div></div>';
+    $('tips').innerHTML = D.tips.map(function(t){return '<li>'+esc(t)+'</li>';}).join('');
+  }
+})();
+</script>
 </body>
 </html>
