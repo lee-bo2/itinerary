@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>오키나와 4박5일 · 8/31–9/4</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" data-leaflet="1"/>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"/>
+<style>
+  :root{
+    --ink:#1a1a1a;
+    --gray-900:#222;
+    --gray-600:#666;
+    --gray-400:#999;
+    --gray-200:#e5e5e5;
+    --gray-100:#f2f2f2;
+    --line:#eaeaea;
+    --accent:#1a1a1a;
+    --paper:#ffffff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Pretendard','Apple SD Gothic Neo',-apple-system,sans-serif;
+    background:#f7f7f5;
+    color:var(--ink);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:480px;margin:0 auto;background:var(--paper);min-height:100vh;}
+
+  /* HERO : 배경은 접속 시점의 나하 실시간 날씨(data-wx / data-night)로 바뀜 */
+  .hero{
+    padding:44px 28px 32px;position:relative;overflow:hidden;
+    --hero-bg:linear-gradient(165deg,#a8dcf0 0%,#cdeaf7 40%,#fdf3d6 100%);
+    --hero-ink:#1a1a1a;
+    --hero-line:rgba(255,255,255,.6);
+    --orb:radial-gradient(circle,#fff7d6 0%,#ffe177 55%,#ffd23f 100%);
+    --orb-glow:0 0 0 14px rgba(255,226,119,.28),0 0 34px rgba(255,210,63,.55);
+    --orb-op:1;
+    --cloud-op:0;
+    --rain-op:0;
+    background:var(--hero-bg);
+    transition:background 1.2s ease;
+  }
+  .hero .sun{position:absolute;top:18px;right:24px;width:62px;height:62px;border-radius:50%;
+    background:var(--orb);box-shadow:var(--orb-glow);opacity:var(--orb-op);
+    transition:opacity 1.2s ease,background 1.2s ease,box-shadow 1.2s ease;}
+  .hero .clouds{position:absolute;inset:0;opacity:var(--cloud-op);pointer-events:none;
+    transition:opacity 1.2s ease;}
+  .hero .clouds i{position:absolute;display:block;border-radius:50%;
+    background:rgba(255,255,255,.72);filter:blur(20px);}
+  .hero .clouds i:nth-child(1){width:170px;height:62px;top:12px;right:-18px;animation:drift 78s linear infinite;}
+  .hero .clouds i:nth-child(2){width:130px;height:46px;top:52px;right:76px;opacity:.7;animation:drift 112s linear infinite reverse;}
+  .hero .rain{position:absolute;inset:0;opacity:var(--rain-op);pointer-events:none;
+    background:repeating-linear-gradient(103deg,rgba(255,255,255,.55) 0 1px,transparent 1px 9px);
+    animation:rainfall 5.5s linear infinite;transition:opacity 1.2s ease;}
+  @keyframes drift{from{transform:translateX(0)}to{transform:translateX(-46px)}}
+  @keyframes rainfall{from{background-position:0 0}to{background-position:-26px 110px}}
+  @media (prefers-reduced-motion:reduce){
+    .hero .clouds i,.hero .rain{animation:none;}
+  }
+  .hero .eyebrow{
+    position:relative;font-size:11px;letter-spacing:3px;text-transform:uppercase;
+    color:var(--hero-ink);font-weight:700;margin-bottom:14px;transition:color 1.2s ease;
+  }
+  .hero h1{position:relative;font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1.1;
+    color:var(--hero-ink);transition:color 1.2s ease;}
+  .hero .dates{position:relative;font-size:15px;margin-top:12px;color:var(--hero-ink);font-weight:600;
+    display:flex;align-items:center;flex-wrap:wrap;gap:0 9px;transition:color 1.2s ease;}
+  .hero .meta{
+    position:relative;margin-top:20px;display:flex;gap:20px;font-size:13px;color:var(--hero-ink);
+    padding-top:18px;border-top:1px solid var(--hero-line);transition:color 1.2s ease,border-color 1.2s ease;
+  }
+  .hero .meta b{color:var(--hero-ink);font-weight:700;}
+
+  /* 현재 날씨 칩 */
+  .wx{display:none;align-items:center;gap:6px;font-size:13px;font-weight:700;
+    padding:3px 10px 3px 8px;border-radius:999px;
+    background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.5);}
+  .wx.on{display:inline-flex;}
+  .wx .ic{font-size:14px;line-height:1;}
+  .wx .tp{font-variant-numeric:tabular-nums;}
+  .wx .st{font-weight:600;opacity:.72;}
+  .hero[data-night="1"] .wx{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.24);}
+
+  /* 낮 */
+  .hero[data-wx="mostlyclear"]{--hero-bg:linear-gradient(165deg,#a5d6ec 0%,#d3e8f4 42%,#fbf4e2 100%);}
+  .hero[data-wx="partly"]{--hero-bg:linear-gradient(165deg,#a3cee4 0%,#d7e6ef 45%,#f4f2e8 100%);--cloud-op:.75;}
+  .hero[data-wx="overcast"]{--hero-bg:linear-gradient(165deg,#b3bfc7 0%,#d1d8dc 45%,#e7e9e9 100%);
+    --orb-op:.18;--cloud-op:1;}
+  .hero[data-wx="fog"]{--hero-bg:linear-gradient(165deg,#c3c9cd 0%,#dcdfe1 50%,#ececec 100%);
+    --orb-op:.12;--cloud-op:1;}
+  .hero[data-wx="drizzle"]{--hero-bg:linear-gradient(165deg,#9db1bf 0%,#c0ced8 45%,#dde3e7 100%);
+    --orb-op:0;--cloud-op:1;--rain-op:.16;}
+  .hero[data-wx="rain"]{--hero-bg:linear-gradient(165deg,#8ba2b4 0%,#b0c1cd 45%,#d3dbe0 100%);
+    --orb-op:0;--cloud-op:1;--rain-op:.3;}
+  .hero[data-wx="showers"]{--hero-bg:linear-gradient(165deg,#93aabb 0%,#bccbd5 45%,#dfe4e6 100%);
+    --orb-op:.14;--cloud-op:1;--rain-op:.26;}
+  .hero[data-wx="thunder"]{--hero-bg:linear-gradient(165deg,#5f6d7d 0%,#8695a3 45%,#b6c1c9 100%);
+    --orb-op:0;--cloud-op:1;--rain-op:.34;--hero-ink:#fff;}
+  .hero[data-wx="snow"]{--hero-bg:linear-gradient(165deg,#c5d3dd 0%,#dee7ed 45%,#f2f5f7 100%);
+    --orb-op:.2;--cloud-op:1;}
+
+  /* 밤 */
+  .hero[data-night="1"]{--hero-ink:#fff;--hero-line:rgba(255,255,255,.28);
+    --orb:radial-gradient(circle at 36% 34%,#fdfbf1 0%,#e9e6d8 58%,#cbc8ba 100%);
+    --orb-glow:0 0 0 12px rgba(255,255,255,.10),0 0 30px rgba(255,255,255,.22);
+    --hero-bg:linear-gradient(165deg,#12213d 0%,#22375a 45%,#41567260 100%),#22375a;}
+  .hero[data-night="1"][data-wx="clear"],
+  .hero[data-night="1"][data-wx="mostlyclear"]{--hero-bg:linear-gradient(165deg,#101f3b 0%,#203456 45%,#3d5270 100%);}
+  .hero[data-night="1"][data-wx="partly"]{--hero-bg:linear-gradient(165deg,#16243c 0%,#283b57 45%,#465a74 100%);--cloud-op:.28;}
+  .hero[data-night="1"][data-wx="overcast"],
+  .hero[data-night="1"][data-wx="fog"]{--hero-bg:linear-gradient(165deg,#1b2532 0%,#2d3947 45%,#4a5764 100%);
+    --orb-op:.12;--cloud-op:.34;}
+  .hero[data-night="1"][data-wx="drizzle"],
+  .hero[data-night="1"][data-wx="rain"],
+  .hero[data-night="1"][data-wx="showers"],
+  .hero[data-night="1"][data-wx="thunder"]{--hero-bg:linear-gradient(165deg,#121a25 0%,#232f3b 45%,#3c4956 100%);
+    --orb-op:0;--cloud-op:.34;--rain-op:.24;}
+  .hero[data-night="1"] .clouds i{background:rgba(255,255,255,.34);}
+
+  /* MAP */
+  #map{height:300px;width:100%;background:#eee;
+    border-bottom:1px solid var(--line);}
+  .maplabel{
+    font-size:12px;color:var(--gray-600);padding:12px 28px;background:var(--gray-100);
+    border-bottom:1px solid var(--line);letter-spacing:.2px;
+  }
+
+  /* TIMELINE */
+  .days{padding:8px 0 24px;}
+  .day{position:relative;padding:22px 28px 6px 68px;
+    --c:#1a1a1a;--c-soft:#f2f2f2;}
+  .day.d1{--c:#0ca678;--c-soft:#e6f7f1;}
+  .day.d2{--c:#1c7ed6;--c-soft:#e7f1fb;}
+  .day.d3{--c:#f76707;--c-soft:#fff0e6;}
+  .day.d4{--c:#ae3ec9;--c-soft:#f8ecfb;}
+  .day.d5{--c:#e64980;--c-soft:#fdecf3;}
+  .day::before{content:"";position:absolute;left:35px;top:0;bottom:0;width:1.5px;
+    background:var(--gray-200);}
+  .day:last-child::before{bottom:auto;height:30px;}
+  .dot{position:absolute;left:27px;top:25px;width:17px;height:17px;border-radius:50%;
+    background:var(--c);border:2px solid #fff;box-shadow:0 0 0 2px var(--c);z-index:2;}
+  .daynum{position:absolute;left:0;top:22px;width:24px;text-align:right;
+    font-size:12px;font-weight:800;color:var(--c);}
+  .daytag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.8px;
+    color:#fff;background:var(--c);padding:2px 8px;border-radius:5px;
+    text-transform:uppercase;margin-bottom:7px;}
+  .daytitle{font-size:19px;font-weight:800;letter-spacing:-.4px;margin-bottom:10px;}
+  .steps{list-style:none;}
+  .steps li{font-size:14px;color:var(--gray-900);padding:3px 0 3px 15px;position:relative;}
+  .steps li::before{content:"";position:absolute;left:0;top:11px;width:5px;height:5px;
+    border-radius:50%;background:var(--c);}
+  .steps li .t{font-weight:800;font-variant-numeric:tabular-nums;color:var(--c);}
+  .stay{display:inline-flex;align-items:center;gap:7px;margin-top:11px;
+    font-size:12.5px;font-weight:700;color:var(--c);
+    background:var(--c-soft);padding:7px 13px;border-radius:8px;}
+  .stay.tbd{background:#fff;border:1px dashed var(--c);color:var(--c);}
+
+  /* COST */
+  .cost{margin:8px 28px 28px;padding:22px;border:1px solid var(--line);border-radius:14px;}
+  .cost h3{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;
+    color:var(--gray-400);margin-bottom:15px;font-weight:700;}
+  .cost .row{display:flex;justify-content:space-between;font-size:13.5px;
+    padding:7px 0;color:var(--gray-900);}
+  .cost .row.total{margin-top:6px;padding-top:14px;border-top:1px solid var(--line);
+    font-size:16px;font-weight:800;color:var(--ink);}
+  .cost .row span:last-child{font-variant-numeric:tabular-nums;}
+  .cost .note{font-size:11px;color:var(--gray-400);margin-top:14px;line-height:1.6;}
+
+  .foot{text-align:center;font-size:12px;color:var(--gray-400);padding:0 28px 36px;}
+  .foot b{color:var(--gray-600);font-weight:700;}
+
+  /* DAY NAV */
+  html{scroll-behavior:smooth;}
+  .daynav{position:sticky;top:0;z-index:30;display:flex;gap:6px;
+    padding:9px 14px;background:rgba(255,255,255,.92);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .daynav::-webkit-scrollbar{display:none;}
+  .daynav a{flex:0 0 auto;font-size:12.5px;font-weight:700;color:var(--gray-600);
+    text-decoration:none;padding:6px 13px;border-radius:999px;background:var(--gray-100);
+    white-space:nowrap;transition:background .3s ease,color .3s ease;}
+  .daynav a.active{color:#fff;}
+  .daynav a[data-day="1"].active{background:#0ca678;}
+  .daynav a[data-day="2"].active{background:#1c7ed6;}
+  .daynav a[data-day="3"].active{background:#f76707;}
+  .daynav a[data-day="4"].active{background:#ae3ec9;}
+  .daynav a[data-day="5"].active{background:#e64980;}
+  .day{scroll-margin-top:56px;}
+
+  /* MAIN TABS */
+  .maintab{position:sticky;top:0;z-index:40;display:flex;
+    background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);}
+  .maintab button,.catnav button{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;}
+  .maintab button:focus,.catnav button:focus{outline:none;}
+  .maintab button{flex:1;appearance:none;border:0;background:none;cursor:pointer;
+    font-family:inherit;font-size:14px;font-weight:700;color:var(--gray-400);
+    padding:14px 0 12px;position:relative;letter-spacing:-.2px;transition:color .25s ease;}
+  .maintab button.on{color:var(--ink);}
+  .maintab button::after{content:"";position:absolute;left:50%;right:50%;bottom:-1px;height:2px;
+    background:var(--ink);transition:left .25s ease,right .25s ease;}
+  .maintab button.on::after{left:22%;right:22%;}
+  .view[hidden]{display:none;}
+  .daynav{top:47px;}
+  .day{scroll-margin-top:104px;}
+
+  /* FOOD */
+  .catnav{position:sticky;top:47px;z-index:30;display:flex;gap:6px;
+    padding:9px 14px;background:rgba(255,255,255,.94);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);overflow-x:auto;}
+  .catnav::-webkit-scrollbar{display:none;}
+  .catnav button{flex:0 0 auto;appearance:none;border:0;cursor:pointer;font-family:inherit;
+    font-size:12.5px;font-weight:700;color:var(--gray-600);padding:6px 13px;border-radius:999px;
+    background:var(--gray-100);white-space:nowrap;transition:background .3s ease,color .3s ease;}
+  .catnav button.on{background:var(--ink);color:#fff;}
+  .foodnote{font-size:11.5px;color:var(--gray-400);padding:13px 28px 2px;line-height:1.65;}
+  .fsec{padding:20px 28px 2px;}
+  .fsec[hidden]{display:none;}
+  .fhead{display:flex;align-items:center;gap:8px;margin-bottom:3px;}
+  .fday{font-size:10.5px;font-weight:800;letter-spacing:.6px;color:#fff;background:var(--fc,#1a1a1a);
+    padding:3px 7px;border-radius:5px;}
+  .fhead h4{font-size:16px;font-weight:800;letter-spacing:-.4px;}
+  .fbase{font-size:11px;color:var(--gray-400);margin:0 0 6px;}
+  .flist{list-style:none;}
+  .flist li[hidden]{display:none;}
+  .flist a{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    text-decoration:none;color:inherit;padding:10px 0;border-bottom:1px solid var(--gray-100);
+    transition:opacity .2s ease;}
+  .flist a:active{opacity:.55;}
+  .fname{font-size:13.5px;font-weight:600;line-height:1.35;}
+  .fsub{display:block;font-size:11px;color:var(--gray-400);font-weight:500;margin-top:2px;}
+  .fmeta{flex:0 0 auto;display:flex;align-items:center;gap:7px;}
+  .fdist{font-size:11.5px;color:var(--gray-400);font-variant-numeric:tabular-nums;}
+  .cat{font-style:normal;font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px;letter-spacing:.2px;}
+  .cat-eat{background:#fff0e6;color:#d9480f;}
+  .cat-cafe{background:#e6f7f1;color:#087f5b;}
+  .cat-izakaya{background:#f0edfd;color:#5f3dc4;}
+  /* FOOD MAP */
+  #foodmap{height:300px;width:100%;background:#eee;border-bottom:1px solid var(--line);}
+  .fmaplabel{font-size:12px;color:var(--gray-600);padding:11px 28px;background:var(--gray-100);
+    border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .lg{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;}
+  .lg i{width:9px;height:9px;border-radius:50%;display:inline-block;}
+  .fpop{font-family:'Pretendard','Apple SD Gothic Neo',-apple-system,sans-serif;min-width:130px;}
+  .fpop b{display:block;font-size:13px;font-weight:800;letter-spacing:-.2px;margin-bottom:2px;}
+  .fpop span{display:block;font-size:11px;color:#666;margin-bottom:7px;}
+  .fpop a{font-size:11.5px;font-weight:800;color:#1a1a1a;text-decoration:none;
+    border-bottom:1.5px solid #1a1a1a;padding-bottom:1px;}
+  .leaflet-popup-content{margin:11px 13px;}
+  .leaflet-popup-content-wrapper{border-radius:9px;}
+  .fgo{flex:0 0 auto;font-size:12px;color:var(--gray-200);font-weight:700;margin-left:2px;}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="sun"></div>
+    <div class="clouds"><i></i><i></i></div>
+    <div class="rain"></div>
+    <div class="eyebrow">Family Trip · Okinawa</div>
+    <h1>오키나와 4박 5일</h1>
+    <div class="dates"><span>2026.08.31(월) - 09.04(금)</span><span class="wx" id="wx"></span></div>
+    <div class="meta"><span>어른 <b>2</b> · 아기 <b>1</b></span><span>제주항공 <b>7C1801 / 7C1802</b></span></div>
+  </div>
+
+  <div class="maintab" id="maintab">
+    <button type="button" data-view="plan" class="on">일정</button>
+    <button type="button" data-view="food">맛집로드</button>
+  </div>
+
+  <div class="view" id="v-plan">
+  <div id="map"></div>
+  <div class="maplabel">나하(1박) → 차탄 → 온나 리조트(3박) → 북부 수족관 · 점차 북상<br><span style="color:var(--gray-400)">📍 핀을 탭하면 구글지도에서 길찾기가 열려요</span></div>
+
+  <nav class="daynav" id="daynav">
+    <a href="#day1" data-day="1">8/31</a>
+    <a href="#day2" data-day="2">9/1</a>
+    <a href="#day3" data-day="3">9/2</a>
+    <a href="#day4" data-day="4">9/3</a>
+    <a href="#day5" data-day="5">9/4</a>
+  </nav>
+
+  <div class="days">
+
+    <div class="day d1" id="day1">
+      <div class="daynum">01</div><div class="dot"></div>
+      <div class="daytag">8/31 월</div>
+      <div class="daytitle">도착 &amp; 차탄 쇼핑</div>
+      <ul class="steps">
+        <li><span class="t">13:15</span> 인천 T1 출발 (7C1801)</li>
+        <li><span class="t">15:45</span> 나하공항 국제선 터미널 도착 → 렌터카 수령</li>
+        <li>니시마츠야 미하마: 유아용품 쇼핑 (~21시)</li>
+        <li>아메리칸 빌리지: 석양·쇼핑·저녁</li>
+      </ul>
+      <div class="stay">호텔 란타나 나하 고쿠사이도리 (1박)</div>
+    </div>
+
+    <div class="day d2" id="day2">
+      <div class="daynum">02</div><div class="dot"></div>
+      <div class="daytag">9/1 화</div>
+      <div class="daytitle">북상 &amp; 리조트 체크인</div>
+      <ul class="steps">
+        <li>이온몰 라이카무: 쇼핑·유아용품</li>
+        <li>만좌모 절경 (입장 100엔)</li>
+        <li><span class="t">15:00</span> 하얏트 체크인 → 키즈풀</li>
+      </ul>
+      <div class="stay">하얏트 세라가키 (1/3박)</div>
+    </div>
+
+    <div class="day d3" id="day3">
+      <div class="daynum">03</div><div class="dot"></div>
+      <div class="daytag">9/2 수</div>
+      <div class="daytitle">츄라우미 수족관</div>
+      <ul class="steps">
+        <li>오전 출발 (차 약 1시간)</li>
+        <li>수족관: 고래상어·돌고래쇼</li>
+        <li>고리대교 에메랄드빛 바다 (선택)</li>
+        <li>나고 파인애플파크: 자동 카트 투어 (선택 · 17:30 카트 마감)</li>
+        <li>저녁 리조트 복귀</li>
+      </ul>
+      <div class="stay">하얏트 세라가키 (2/3박)</div>
+    </div>
+
+    <div class="day d4" id="day4">
+      <div class="daynum">04</div><div class="dot"></div>
+      <div class="daytag">9/3 목</div>
+      <div class="daytitle">리조트 온종일 휴양</div>
+      <ul class="steps">
+        <li>프라이빗 비치 · 키즈풀 · 자쿠지</li>
+        <li>조식 (프렌치 토스트 추천)</li>
+      </ul>
+      <div class="stay">하얏트 세라가키 (3/3박)</div>
+    </div>
+
+    <div class="day d5" id="day5">
+      <div class="daynum">05</div><div class="dot"></div>
+      <div class="daytag">9/4 금</div>
+      <div class="daytitle">출국</div>
+      <ul class="steps">
+        <li><span class="t">11:00</span> 체크아웃 → 12시 전 출발</li>
+        <li><span class="t">13:30</span> 공항 도착 (렌터카 반납)</li>
+        <li><span class="t">16:45</span> 나하 국제선 터미널 출발 (7C1802)</li>
+        <li><span class="t">19:05</span> 인천 T1 도착</li>
+      </ul>
+    </div>
+
+  </div>
+
+  </div><!-- /v-plan -->
+
+  <div class="view" id="v-food" hidden>
+    <div class="catnav" id="catnav">
+      <button type="button" data-cat="all" class="on">전체</button>
+      <button type="button" data-cat="맛집">맛집</button>
+      <button type="button" data-cat="카페">카페</button>
+      <button type="button" data-cat="이자카야">이자카야</button>
+    </div>
+    <div id="foodmap"></div>
+    <div class="fmaplabel">
+      <span class="lg"><i style="background:#e8590c"></i>맛집</span>
+      <span class="lg"><i style="background:#0ca678"></i>카페</span>
+      <span class="lg"><i style="background:#7048e8"></i>이자카야</span>
+      <span style="color:var(--gray-400)">핀을 탭하면 구글지도로 갈 수 있어요</span>
+    </div>
+    <div class="foodnote">내 동선 반경 안에 있는 곳만 추렸습니다. 거리는 각 구역 기준점에서의 직선거리, 탭하면 구글지도로 열려요.</div>
+    <div id="foodlist"></div>
+  </div><!-- /v-food -->
+
+  <div class="foot">
+    <b>민준이와 함께하는 첫 오키나와</b><br>
+    즐거운 가족여행 되세요
+  </div>
+
+</div>
+
+<script>
+  function initMap(){
+    var pts = [
+      {n:"나하공항", lat:26.1967, lng:127.6490, c:"#495057", dir:"left", g:"나하공항 那覇空港"},
+      {n:"🏨 란타나 나하 (1박)", lat:26.2154, lng:127.6862, c:"#0ca678", stay:true, dir:"bottom", g:"호텔 란타나 나하 고쿠사이도리"},
+      {n:"🐶 스누피샵", lat:26.2150, lng:127.6852, c:"#e64980", dir:"right", off:true, g:"スヌーピーズサーフショップ 那覇店"},
+      {n:"아메리칸 빌리지", lat:26.3165, lng:127.7574, c:"#0ca678", dir:"top", g:"美浜アメリカンビレッジ 北谷"},
+      {n:"🛍 니시마츠야(미하마)", lat:26.3055, lng:127.7606, c:"#0ca678", dir:"left", off:true, g:"西松屋 北谷美浜店"},
+      {n:"이온몰 라이카무", lat:26.3142, lng:127.7959, c:"#1c7ed6", dir:"right", g:"イオンモール沖縄ライカム"},
+      {n:"만좌모", lat:26.4989, lng:127.8549, c:"#1c7ed6", dir:"left", g:"万座毛 만좌모"},
+      {n:"🏨 하얏트 세라가키 (3박)", lat:26.5120, lng:127.8688, c:"#f76707", stay:true, g:"Hyatt Regency Seragaki Island Okinawa"},
+      {n:"츄라우미 수족관", lat:26.6944, lng:127.8780, c:"#f76707", g:"沖縄美ら海水族館 츄라우미"},
+      {n:"고리대교", lat:26.6866, lng:128.0173, c:"#ae3ec9", g:"古宇利大橋 고리대교"},
+      {n:"파인애플파크", lat:26.6166, lng:127.9709, c:"#f76707", dir:"right", g:"ナゴパイナップルパーク 나고 파인애플파크"}
+    ];
+    var map = L.map('map',{scrollWheelZoom:false,zoomControl:true});
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{
+      attribution:'© OpenStreetMap © CARTO', maxZoom:18
+    }).addTo(map);
+
+    var bounds=[];
+    pts.forEach(function(p){
+      var m = L.circleMarker([p.lat,p.lng],{
+        radius: p.stay?9:8, fillColor:p.c, color:"#fff",
+        weight: p.stay?3.5:2.5, fillOpacity:1
+      }).addTo(map).bindTooltip(p.n,{
+        permanent:true, interactive:true, direction:(p.dir||"right"),
+        className:"pinlabel"+(p.stay?" stay":""),
+        offset:(p.dir==="left"?[-8,0]:p.dir==="top"?[0,-8]:p.dir==="bottom"?[0,8]:[8,0])
+      });
+      // 핀/라벨 탭 → 구글지도에서 해당 장소 열기(길찾기 가능)
+      var q = p.g ? encodeURIComponent(p.g) : (p.lat+","+p.lng);
+      var gurl = "https://www.google.com/maps/search/?api=1&query="+q;
+      m.on("click", function(){ window.open(gurl, "_blank", "noopener"); });
+      bounds.push([p.lat,p.lng]);
+    });
+    // 동선 라인은 숙소(stay)·쇼핑 POI(off) 제외 — 메인 관광 동선만 연결
+    var routePts = pts.filter(function(p){return !p.stay && !p.off;});
+    L.polyline(routePts.map(function(p){return [p.lat,p.lng];}),{
+      color:"#1c7ed6", weight:3, opacity:.55, dashArray:"5,8"
+    }).addTo(map);
+    map.fitBounds(bounds,{padding:[40,40]});
+  }
+
+  // Leaflet(L)이 이미 로드됐으면 바로, 아니면 직접 로드 후 실행.
+  // (htmlpreview 등에서 스크립트 순서가 깨져 L이 없을 때 대비)
+  if (window.L) {
+    initMap();
+  } else {
+    if (!document.querySelector('link[data-leaflet]')) {
+      var css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      css.setAttribute('data-leaflet','1');
+      document.head.appendChild(css);
+    }
+    var s = document.createElement('script');
+    s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    s.onload = initMap;
+    document.head.appendChild(s);
+  }
+</script>
+<style>
+  .pinlabel{background:rgba(255,255,255,.95);border:1px solid #c5d8e8;border-radius:6px;
+    font-size:11px;font-weight:700;color:#1a1a1a;padding:2px 6px;cursor:pointer;
+    box-shadow:0 1px 3px rgba(0,0,0,.1);}
+  .leaflet-interactive{cursor:pointer;}
+  .pinlabel.stay{background:#1a1a1a;border-color:#1a1a1a;color:#fff;font-weight:800;}
+  .pinlabel::before{display:none;}
+</style>
+<script>
+  // 날짜 칩: 클릭 시 즉시 하이라이트, 스크롤은 href(#dayN) 네이티브 앵커가 처리.
+  // (GitHub Pages처럼 직접 서빙되는 환경에서 안정적으로 동작)
+  (function(){
+    function initNav(){
+      var nav=document.getElementById('daynav');
+      if(!nav) return;
+      var as=nav.querySelectorAll('a');
+      function setActive(num){
+        for(var i=0;i<as.length;i++){
+          as[i].classList.toggle('active', as[i].getAttribute('data-day')===num);
+        }
+      }
+      for(var i=0;i<as.length;i++){
+        as[i].addEventListener('click', function(){ setActive(this.getAttribute('data-day')); });
+      }
+      var days=document.querySelectorAll('.day');
+      if('IntersectionObserver' in window){
+        var io=new IntersectionObserver(function(es){
+          es.forEach(function(e){ if(e.isIntersecting) setActive(e.target.id.replace('day','')); });
+        },{rootMargin:'-45% 0px -50% 0px',threshold:0});
+        days.forEach(function(d){ io.observe(d); });
+      }
+      setActive('1');
+    }
+    if(document.readyState!=='loading'){ initNav(); }
+    else { document.addEventListener('DOMContentLoaded', initNav); }
+  })();
+</script>
+
+<script>
+  // 맛집로드: 내 동선(숙소·주요 스팟) 반경 안에 있는 곳만 추림.
+  // d = 각 구역 기준점에서의 직선거리(km)
+  var FOOD = [
+   {day:"DAY 1", area:"나하 · 국제거리", base:"란타나 나하 호텔 기준", c:"#0ca678", items:[
+     {n:"포타마 마키시시장점", s:"오키나와식 주먹밥, 아침·간식", t:"맛집", lat:26.2152, lng:127.6880, d:0.2},
+     {n:"고야 템푸라야", s:"오키나와 튀김", t:"맛집", lat:26.2141, lng:127.6878, d:0.2},
+     {n:"Ramen Paradise Maruko", s:"라멘", t:"맛집", lat:26.2143, lng:127.6881, d:0.2},
+     {n:"규카츠 모토무라", s:"규카츠", t:"맛집", lat:26.2166, lng:127.6882, d:0.2},
+     {n:"Kobe BAR NAKANAKA", s:"철판·스테이크", t:"맛집", lat:26.2162, lng:127.6841, d:0.2},
+     {n:"류큐 스시 쓰키지 아오스쿠리", s:"스시", t:"맛집", lat:26.2152, lng:127.6890, d:0.3},
+     {n:"야키니쿠야 카즈쨩 나하국제거리점", s:"야키니쿠", t:"맛집", lat:26.2144, lng:127.6832, d:0.3},
+     {n:"산초메 소바", s:"오키나와 소바", t:"맛집", lat:26.2158, lng:127.6828, d:0.3},
+     {n:"마요나카 스위츠 국제거리점", s:"팬케이크", t:"카페", lat:26.2151, lng:127.6841, d:0.2},
+     {n:"A LONG VACATION.", s:"카페", t:"카페", lat:26.2156, lng:127.6841, d:0.2},
+     {n:"T&M Coffee", s:"커피", t:"카페", lat:26.2158, lng:127.6848, d:0.2},
+     {n:"地豆堂 지마미도", s:"지마미두부 음료·아이스크림", t:"카페", lat:26.2144, lng:127.6880, d:0.2},
+     {n:"Ryukyu Kashi-Dokoro Ryugu", s:"류큐 과자", t:"카페", lat:26.2157, lng:127.6886, d:0.2},
+     {n:"커피야타이 히바리야", s:"커피", t:"카페", lat:26.2157, lng:127.6903, d:0.4},
+     {n:"あかつのや 아카츠노야", s:"이자카야", t:"이자카야", lat:26.2149, lng:127.6875, d:0.1},
+     {n:"마루짱", s:"이자카야", t:"이자카야", lat:26.2145, lng:127.6873, d:0.1},
+     {n:"오키나와요리 나미헤이 테리토리", s:"오키나와 요리", t:"이자카야", lat:26.2150, lng:127.6873, d:0.1},
+     {n:"TACHINOMIYA BAR Kokusai st.", s:"서서 마시는 바", t:"이자카야", lat:26.2154, lng:127.6851, d:0.1},
+     {n:"てぃーだむーん 티다문", s:"오키나와 요리", t:"이자카야", lat:26.2144, lng:127.6877, d:0.2},
+     {n:"Kahu-si 카후시", s:"이자카야", t:"이자카야", lat:26.2139, lng:127.6878, d:0.2},
+     {n:"OLDS WAON 고민가 류큐사카바", s:"고민가 이자카야", t:"이자카야", lat:26.2147, lng:127.6890, d:0.3}
+   ]},
+   {day:"DAY 1", area:"차탄 · 아메리칸 빌리지", base:"아메리칸 빌리지 기준", c:"#0ca678", items:[
+     {n:"하카타 야키니쿠 텐진", s:"야키니쿠", t:"맛집", lat:26.3161, lng:127.7564, d:0.1},
+     {n:"맛있어요 차탄점", s:"한국 가정요리, 아기 반찬 구하기 편함", t:"맛집", lat:26.3170, lng:127.7554, d:0.2},
+     {n:"ミハマノアシドリ", s:"오키나와 식재 로바타·꼬치", t:"맛집", lat:26.3176, lng:127.7556, d:0.2},
+     {n:"돈카츠타로 차탄점", s:"돈카츠", t:"맛집", lat:26.3166, lng:127.7598, d:0.2},
+     {n:"구루메스시", s:"회전초밥", t:"맛집", lat:26.3167, lng:127.7592, d:0.2},
+     {n:"아메리칸 빌리지 이치겐야", s:"오키나와 소바", t:"맛집", lat:26.3169, lng:127.7554, d:0.2},
+     {n:"교토라멘 카이리키야 차탄점", s:"라멘", t:"맛집", lat:26.3169, lng:127.7595, d:0.2},
+     {n:"Kona's Coffee American Village", s:"커피", t:"카페", lat:26.3160, lng:127.7561, d:0.1},
+     {n:"Kame Andagi", s:"사타안다기", t:"카페", lat:26.3175, lng:127.7552, d:0.3},
+     {n:"Zhyvago Coffee Roastery", s:"바다 뷰 카페", t:"카페", lat:26.3183, lng:127.7557, d:0.3},
+     {n:"지바고 커피 웍스 오키나와", s:"바다 보며 커피", t:"카페", lat:26.3158, lng:127.7537, d:0.4},
+     {n:"Nouveau", s:"이자카야", t:"이자카야", lat:26.3157, lng:127.7557, d:0.2},
+     {n:"글로벌 빌리지 와이너리", s:"와인바", t:"이자카야", lat:26.3202, lng:127.7536, d:0.6},
+     {n:"달과그릇", s:"이자카야", t:"이자카야", lat:26.3221, lng:127.7510, d:0.9}
+   ]},
+   {day:"DAY 2", area:"이온몰 라이카무", base:"라이카무 기준", c:"#1c7ed6", items:[
+     {n:"居酒屋 天下 텐카", s:"이자카야", t:"이자카야", lat:26.3184, lng:127.7945, d:0.5},
+     {n:"Genten 겐텐", s:"카페", t:"카페", lat:26.3225, lng:127.7912, d:1.0}
+   ]},
+   {day:"DAY 2~4", area:"온나 · 세라가키 리조트", base:"하얏트 세라가키 기준", c:"#1c7ed6", items:[
+     {n:"후쿠기", s:"오키나와 요리", t:"맛집", lat:26.5010, lng:127.8533, d:2.0},
+     {n:"THE GARLIC SHRIMP", s:"갈릭슈림프", t:"맛집", lat:26.5014, lng:127.8861, d:2.1},
+     {n:"808 포케보울스 오키나와", s:"포케·간단한 한끼", t:"맛집", lat:26.4962, lng:127.8504, d:2.5},
+     {n:"킨치치 소바 온나점", s:"오키나와 소바", t:"맛집", lat:26.5151, lng:127.9168, d:4.8},
+     {n:"hale'aina HOA Okinawa", s:"하와이안 다이닝", t:"맛집", lat:26.5262, lng:127.9253, d:5.8},
+     {n:"Kafuu 아구 샤브샤브", s:"아구돼지 샤브샤브", t:"맛집", lat:26.5267, lng:127.9268, d:6.0},
+     {n:"Diamond Beach Cafe", s:"비치 카페", t:"카페", lat:26.5077, lng:127.8751, d:0.8},
+     {n:"Pallet", s:"카페", t:"카페", lat:26.5020, lng:127.8605, d:1.4},
+     {n:"goood gelato", s:"젤라또, 아기 간식", t:"카페", lat:26.4922, lng:127.8483, d:3.0},
+     {n:"かふぅ 瀬良垣店 카후 세라가키점", s:"호텔 바로 옆 이자카야", t:"이자카야", lat:26.5090, lng:127.8699, d:0.4},
+     {n:"まんざ食堂 만자쇼쿠도", s:"식당·이자카야", t:"이자카야", lat:26.4974, lng:127.8512, d:2.4},
+     {n:"Shimabutaya Onna 시마부타야", s:"아구돼지", t:"이자카야", lat:26.4865, lng:127.8461, d:3.6},
+     {n:"Tanuki 타누키", s:"이자카야", t:"이자카야", lat:26.5153, lng:127.9170, d:4.8}
+   ]},
+   {day:"DAY 3", area:"모토부 · 츄라우미", base:"츄라우미 수족관 기준", c:"#f76707", items:[
+     {n:"후쿠키야", s:"수족관 바로 앞", t:"맛집", lat:26.7009, lng:127.8798, d:0.7},
+     {n:"Ryuka 류카", s:"오키나와 요리", t:"맛집", lat:26.7013, lng:127.8795, d:0.8},
+     {n:"J.'s Kitchen", s:"양식", t:"맛집", lat:26.6853, lng:127.8807, d:1.1},
+     {n:"食事処千 쇼쿠지도코로 센", s:"정식", t:"맛집", lat:26.6832, lng:127.8832, d:1.3},
+     {n:"카이호우마루", s:"해산물", t:"맛집", lat:26.6822, lng:127.8836, d:1.5},
+     {n:"마-블루 가든 하우스", s:"가든 레스토랑", t:"맛집", lat:26.7005, lng:127.9011, d:2.4},
+     {n:"카진호 피자", s:"피자, 언덕 위 뷰", t:"맛집", lat:26.6686, lng:127.9008, d:3.7},
+     {n:"카페 차하야불란", s:"바다 뷰 카페", t:"카페", lat:26.7021, lng:127.8799, d:0.9},
+     {n:"Tabino Cafe BiseStyle", s:"비세 후쿠기 가로수길", t:"카페", lat:26.7051, lng:127.8813, d:1.2},
+     {n:"Ricorico", s:"카페", t:"카페", lat:26.6853, lng:127.8867, d:1.3},
+     {n:"아넷타이차야", s:"카페", t:"카페", lat:26.6671, lng:127.9003, d:3.8},
+     {n:"야지로", s:"카페", t:"카페", lat:26.6481, lng:127.8802, d:5.2},
+     {n:"후 카페", s:"숲속 카페", t:"카페", lat:26.6453, lng:127.8591, d:5.8},
+     {n:"Chura12", s:"이자카야", t:"이자카야", lat:26.6776, lng:127.8905, d:2.2},
+     {n:"Hanamaru 하나마루", s:"이자카야", t:"이자카야", lat:26.6576, lng:127.8868, d:4.2},
+     {n:"우미 카이", s:"해산물 이자카야", t:"이자카야", lat:26.6558, lng:127.8848, d:4.3}
+   ]},
+   {day:"DAY 3", area:"나고 · 파인애플파크", base:"나고 파인애플파크 기준", c:"#f76707", items:[
+     {n:"다이자에몬", s:"오키나와 요리", t:"맛집", lat:26.6009, lng:127.9658, d:1.1},
+     {n:"와후테이 비이마타점", s:"일식 정식", t:"맛집", lat:26.6084, lng:127.9824, d:1.2},
+     {n:"백년고가 우후야", s:"고민가 오키나와 정식", t:"맛집", lat:26.6210, lng:127.9636, d:1.4},
+     {n:"미야자토 소바", s:"나고 대표 소바", t:"맛집", lat:26.5940, lng:127.9707, d:1.8},
+     {n:"삿짱 소바", s:"오키나와 소바", t:"맛집", lat:26.5941, lng:127.9748, d:1.8},
+     {n:"Ichiban Sushi", s:"스시", t:"맛집", lat:26.5947, lng:127.9750, d:1.8},
+     {n:"Captain Kangaroo Taco Rice", s:"타코라이스·버거", t:"맛집", lat:26.5953, lng:127.9582, d:2.0},
+     {n:"369 farm cafe", s:"팜 카페", t:"카페", lat:26.6053, lng:127.9733, d:0.6},
+     {n:"Inno Coffee Shop", s:"커피", t:"카페", lat:26.5895, lng:127.9836, d:2.7},
+     {n:"시마 도넛", s:"도넛, 아기 간식", t:"카페", lat:26.6095, lng:128.0023, d:3.2},
+     {n:"카페 이차라", s:"숲속 카페", t:"카페", lat:26.6470, lng:127.9510, d:4.5},
+     {n:"琉球ダイニング UMUI 우무이", s:"민요 이자카야", t:"이자카야", lat:26.6024, lng:127.9646, d:1.0},
+     {n:"とぅいとぅい 나고점", s:"닭 전문 야외 이자카야", t:"이자카야", lat:26.6011, lng:127.9629, d:1.2},
+     {n:"尚風亭 쇼후테이", s:"이자카야", t:"이자카야", lat:26.5986, lng:127.9654, d:1.3}
+   ]},
+   {day:"DAY 5", area:"나하공항 · 오로쿠", base:"나하공항 기준", c:"#e64980", items:[
+     {n:"Anjin Moko", s:"공항 가는 길", t:"맛집", lat:26.1953, lng:127.6614, d:1.2},
+     {n:"우오마루", s:"해산물", t:"맛집", lat:26.1904, lng:127.6599, d:1.3},
+     {n:"사카에 스시", s:"스시", t:"맛집", lat:26.1915, lng:127.6606, d:1.3},
+     {n:"류큐신멘 톤도우", s:"라멘·소바", t:"맛집", lat:26.1979, lng:127.6663, d:1.7},
+     {n:"OM RESTAURANT OROKU", s:"양식", t:"맛집", lat:26.1985, lng:127.6663, d:1.7},
+     {n:"デリカテッセントランク 오로쿠점", s:"델리·베이커리", t:"카페", lat:26.1942, lng:127.6647, d:1.6},
+     {n:"A Happy Pancake", s:"팬케이크", t:"카페", lat:26.1765, lng:127.6406, d:2.4}
+   ]}
+  ];
+
+  (function(){
+    var CLS = {"맛집":"cat-eat","카페":"cat-cafe","이자카야":"cat-izakaya"};
+    var PIN = {"맛집":"#e8590c","카페":"#0ca678","이자카야":"#7048e8"};
+    var fmap = null, layer = null, curCat = 'all';
+    function gurl(it){
+      return "https://www.google.com/maps/search/"+encodeURIComponent(it.n)+"/@"+it.lat+","+it.lng+",17z";
+    }
+    function esc(x){ return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+    function render(){
+      var root = document.getElementById('foodlist');
+      if(!root) return;
+      var html = "";
+      FOOD.forEach(function(sec){
+        html += '<div class="fsec" style="--fc:'+sec.c+'">'
+             +  '<div class="fhead"><span class="fday">'+esc(sec.day)+'</span><h4>'+esc(sec.area)+'</h4></div>'
+             +  '<p class="fbase">'+esc(sec.base)+'</p><ul class="flist">';
+        sec.items.forEach(function(it){
+          var url = gurl(it);
+          html += '<li data-cat="'+esc(it.t)+'"><a href="'+url+'" target="_blank" rel="noopener">'
+               +  '<span class="fname">'+esc(it.n)+'<span class="fsub">'+esc(it.s)+'</span></span>'
+               +  '<span class="fmeta"><i class="cat '+CLS[it.t]+'">'+esc(it.t)+'</i>'
+               +  '<span class="fdist">'+it.d+'km</span><span class="fgo">&#8250;</span></span></a></li>';
+        });
+        html += '</ul></div>';
+      });
+      root.innerHTML = html;
+    }
+    function drawMap(){
+      if(!window.L || !fmap) return;
+      if(layer) fmap.removeLayer(layer);
+      layer = L.layerGroup().addTo(fmap);
+      var bounds = [];
+      FOOD.forEach(function(sec){
+        sec.items.forEach(function(it){
+          if(curCat !== 'all' && it.t !== curCat) return;
+          var m = L.circleMarker([it.lat, it.lng], {
+            radius:6, fillColor:PIN[it.t], color:"#fff", weight:2, fillOpacity:1
+          }).addTo(layer);
+          m.bindPopup('<div class="fpop"><b>'+esc(it.n)+'</b><span>'+esc(sec.area)+' · '+esc(it.s)+'</span>'
+            + '<a href="'+gurl(it)+'" target="_blank" rel="noopener">구글지도에서 열기 &#8250;</a></div>');
+          bounds.push([it.lat, it.lng]);
+        });
+      });
+      if(bounds.length) fmap.fitBounds(bounds, {padding:[30,30]});
+    }
+    function initMapOnce(){
+      if(fmap || !window.L) return;
+      fmap = L.map('foodmap', {scrollWheelZoom:false, zoomControl:true});
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution:'© OpenStreetMap © CARTO', maxZoom:18
+      }).addTo(fmap);
+      drawMap();
+      setTimeout(function(){ fmap.invalidateSize(); drawMap(); }, 120);
+    }
+    function filter(cat){
+      curCat = cat;
+      drawMap();
+      document.querySelectorAll('#foodlist .fsec').forEach(function(sec){
+        var shown = 0;
+        sec.querySelectorAll('li').forEach(function(li){
+          var on = (cat === 'all' || li.getAttribute('data-cat') === cat);
+          li.hidden = !on; if(on) shown++;
+        });
+        sec.hidden = (shown === 0);
+      });
+    }
+    function initTabs(){
+      render();
+      var mt = document.getElementById('maintab');
+      mt.querySelectorAll('button').forEach(function(b){
+        b.addEventListener('click', function(){
+          mt.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x === b); });
+          var v = b.getAttribute('data-view');
+          document.getElementById('v-plan').hidden = (v !== 'plan');
+          document.getElementById('v-food').hidden = (v !== 'food');
+          if(v === 'food'){ initMapOnce(); if(fmap){ setTimeout(function(){ fmap.invalidateSize(); }, 60); } }
+          window.scrollTo({top:0, behavior:'smooth'});
+        });
+      });
+      var cn = document.getElementById('catnav');
+      cn.querySelectorAll('button').forEach(function(b){
+        b.addEventListener('click', function(){
+          cn.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x === b); });
+          filter(b.getAttribute('data-cat'));
+        });
+      });
+    }
+    if(document.readyState !== 'loading'){ initTabs(); }
+    else { document.addEventListener('DOMContentLoaded', initTabs); }
+  })();
+</script>
+
+<script>
+  // 접속 시점의 나하 실시간 날씨 -> 히어로 배경 + 현재 날씨 칩
+  // Open-Meteo: API 키 불필요, CORS 허용
+  (function(){
+    var WX = {
+      0:  ['clear',       '맑음',        '☀️', '🌙'],
+      1:  ['mostlyclear', '대체로 맑음', '🌤️', '🌙'],
+      2:  ['partly',      '구름 조금',   '⛅', '☁️'],
+      3:  ['overcast',    '흐림',        '☁️', '☁️'],
+      45: ['fog',         '안개',        '🌫️', '🌫️'],
+      48: ['fog',         '안개',        '🌫️', '🌫️'],
+      51: ['drizzle',     '이슬비',      '🌦️', '🌦️'],
+      53: ['drizzle',     '이슬비',      '🌦️', '🌦️'],
+      55: ['drizzle',     '이슬비',      '🌦️', '🌦️'],
+      56: ['drizzle',     '이슬비',      '🌦️', '🌦️'],
+      57: ['drizzle',     '이슬비',      '🌦️', '🌦️'],
+      61: ['rain',        '비',          '🌧️', '🌧️'],
+      63: ['rain',        '비',          '🌧️', '🌧️'],
+      65: ['rain',        '강한 비',     '🌧️', '🌧️'],
+      66: ['rain',        '비',          '🌧️', '🌧️'],
+      67: ['rain',        '비',          '🌧️', '🌧️'],
+      71: ['snow',        '눈',          '🌨️', '🌨️'],
+      73: ['snow',        '눈',          '🌨️', '🌨️'],
+      75: ['snow',        '눈',          '🌨️', '🌨️'],
+      77: ['snow',        '눈',          '🌨️', '🌨️'],
+      80: ['showers',     '소나기',      '🌦️', '🌦️'],
+      81: ['showers',     '소나기',      '🌦️', '🌦️'],
+      82: ['showers',     '강한 소나기', '🌧️', '🌧️'],
+      85: ['snow',        '눈',          '🌨️', '🌨️'],
+      86: ['snow',        '눈',          '🌨️', '🌨️'],
+      95: ['thunder',     '뇌우',        '⛈️', '⛈️'],
+      96: ['thunder',     '뇌우',        '⛈️', '⛈️'],
+      99: ['thunder',     '뇌우',        '⛈️', '⛈️']
+    };
+    var URL = 'https://api.open-meteo.com/v1/forecast'
+      + '?latitude=26.2124&longitude=127.6809'
+      + '&current=temperature_2m,weather_code,is_day&timezone=Asia%2FTokyo';
+
+    function paint(cur){
+      var w = WX[cur.weather_code] || WX[0];
+      var night = (cur.is_day === 0);
+      var hero = document.querySelector('.hero');
+      if(hero){
+        hero.setAttribute('data-wx', w[0]);
+        hero.setAttribute('data-night', night ? '1' : '0');
+      }
+      var el = document.getElementById('wx');
+      if(el){
+        el.innerHTML = '<span class="ic">' + (night ? w[3] : w[2]) + '</span>'
+          + '<span class="tp">' + Math.round(cur.temperature_2m) + '°</span>'
+          + '<span class="st">' + w[1] + ' · 나하</span>';
+        el.classList.add('on');
+      }
+    }
+    function load(){
+      if(!window.fetch) return;
+      fetch(URL, {cache:'no-store'})
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(j){ if(j && j.current) paint(j.current); })
+        .catch(function(){ /* 실패하면 기본 배경 유지 */ });
+    }
+    if(document.readyState !== 'loading'){ load(); }
+    else { document.addEventListener('DOMContentLoaded', load); }
+    // 탭을 다시 열었을 때 갱신 (10분 이상 지났으면)
+    var last = Date.now();
+    document.addEventListener('visibilitychange', function(){
+      if(document.visibilityState === 'visible' && Date.now() - last > 300000){ last = Date.now(); load(); }
+    });
+  })();
+</script>
+</body>
+</html>

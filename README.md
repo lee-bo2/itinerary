@@ -1,12 +1,11 @@
-# 오사카 여행 일정
+# 여행 일정
 
-친구랑 가는 오사카 여행 일정 페이지. [okinawa-itinerary](https://github.com/lee-bo2/okinawa-itinerary) 구조를 참고.
+여행마다 폴더 하나, 한 파일로 동작하는 모바일 페이지 (480px 기준).
 
-- `index.html` 한 파일로 동작 (모바일 480px 기준)
-- 지도: Google Maps 임베드 (API 키 없이 iframe), 핀/장소는 구글지도 길찾기 링크로 연결
+| 폴더 | 여행 |
+|---|---|
+| [`osaka/`](osaka/) | 채린이와 오사카 2박 3일 ('26.12.15–17) · 일정은 `osaka/site-data.json`만 고치면 반영 |
+| [`okinawa/`](okinawa/) | 오키나와 4박 5일 ('26.8.31–9.4) · 원본: lee-bo2/okinawa-itinerary |
 
-## TODO
-- [ ] 날짜·박수 확정
-- [ ] 숙소 위치
-- [ ] 일자별 일정
-- [ ] 맛집 리스트
+- 지도: Google Maps (오사카는 임베드 지도 + 일정별 📍, 오키나와는 핀 → 구글지도 길찾기)
+- 공개 레포라 개인 예약·의료 정보는 넣지 않음
