@@ -86,9 +86,8 @@
     padding:2px 8px;border-radius:5px;margin-bottom:7px;}
   .daytitle{font-size:19px;font-weight:800;letter-spacing:-.4px;margin-bottom:8px;}
   .steps{list-style:none;}
-  .steps li{position:relative;padding:7px 0 7px 15px;border-bottom:1px solid var(--gray-100);}
+  .steps li{position:relative;padding:7px 0;border-bottom:1px solid var(--gray-100);}
   .steps li:last-child{border-bottom:0;}
-  .steps li::before{content:"";position:absolute;left:0;top:16px;width:5px;height:5px;border-radius:50%;background:var(--c);}
   .row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
   .st{font-size:15px;color:var(--gray-900);}
   .st .t{font-weight:800;font-variant-numeric:tabular-nums;color:var(--c);margin-right:6px;}
@@ -98,10 +97,9 @@
   .opt{font-size:14px;margin-top:5px;color:var(--gray-600);}
   .opt b{color:var(--ink);}
   .private .st{color:var(--gray-400);}
-  .go{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;margin:-10px -6px -10px 0;padding:0 6px;
-    font-size:13px;font-weight:800;color:var(--c);text-decoration:none;white-space:nowrap;}
-  .go span{padding:4px 9px;border-radius:999px;background:var(--c-soft);}
-  .go:active span{filter:brightness(.94);}
+  .go{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;
+    margin:-10px -11px -10px 0;color:var(--c);border-radius:50%;}
+  .go:active{background:var(--c-soft);}
   .warn{margin-top:10px;font-size:14px;font-weight:700;color:#c92a2a;background:#fff5f5;padding:9px 12px;border-radius:8px;}
   .stay{display:inline-flex;align-items:center;gap:7px;margin-top:10px;font-size:14px;font-weight:700;
     color:var(--c);background:var(--c-soft);padding:7px 13px;border-radius:8px;}
@@ -560,7 +558,7 @@
           if(it.note) body += '<div class="sub">'+esc(it.note)+'</div>';
           if(it.tags) body += '<div class="tags">'+it.tags.map(function(g){return '<span>'+esc(g)+'</span>';}).join('')+'</div>';
           if(it.optional) body += '<div class="opt">💡 추천 <b>'+esc(it.optional.title)+'</b> ('+esc(it.optional.name)+') · '+esc(it.optional.note)+'</div>';
-          var pin = it.mapQuery ? '<a class="go" target="_blank" rel="noopener" href="'+esc(gdir(it.mapQuery))+'" aria-label="'+esc(it.title)+' 길찾기"><span>길찾기</span></a>' : '';
+          var pin = it.mapQuery ? '<a class="go" target="_blank" rel="noopener" href="'+esc(gdir(it.mapQuery))+'" aria-label="'+esc(it.title)+' 길찾기" title="길찾기"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M21.71 11.29l-9-9a1 1 0 0 0-1.42 0l-9 9a1 1 0 0 0 0 1.42l9 9a1 1 0 0 0 1.42 0l9-9a1 1 0 0 0 0-1.42zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5-3.5 3.5z"/></svg></a>' : '';
           return '<li'+(it.private?' class="private"':'')+'><div class="row"><div>'+body+'</div>'+pin+'</div></li>';
         }).join('')+'</ul>'
         +(d.warning?'<div class="warn">⚠ '+esc(d.warning)+'</div>':'')
