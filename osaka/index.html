@@ -98,11 +98,10 @@
   .opt{font-size:14px;margin-top:5px;color:var(--gray-600);}
   .opt b{color:var(--ink);}
   .private .st{color:var(--gray-400);}
-  .pin{flex:0 0 auto;appearance:none;border:0;background:none;cursor:pointer;position:relative;
-    width:44px;height:44px;margin:-10px -12px -10px 0;font-size:14px;line-height:1;opacity:.55;transition:opacity .2s;}
-  .pin::before{content:"";position:absolute;inset:9px;border-radius:50%;z-index:-1;transition:background .2s;}
-  .pin:hover,.pin.on{opacity:1;}
-  .pin.on::before{background:var(--c-soft);}
+  .go{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;margin:-10px -6px -10px 0;padding:0 6px;
+    font-size:13px;font-weight:800;color:var(--c);text-decoration:none;white-space:nowrap;}
+  .go span{padding:4px 9px;border-radius:999px;background:var(--c-soft);}
+  .go:active span{filter:brightness(.94);}
   .warn{margin-top:10px;font-size:14px;font-weight:700;color:#c92a2a;background:#fff5f5;padding:9px 12px;border-radius:8px;}
   .stay{display:inline-flex;align-items:center;gap:7px;margin-top:10px;font-size:14px;font-weight:700;
     color:var(--c);background:var(--c-soft);padding:7px 13px;border-radius:8px;}
@@ -519,7 +518,7 @@
   var esc = function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
   var md = function(d){var p=d.split('-');return (+p[1])+'/'+(+p[2]);};
   var embed = function(q){return 'https://maps.google.com/maps?q='+encodeURIComponent(q)+'&z=15&hl=ko&output=embed';};
-  var gurl = function(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);};
+  var gdir = function(q){return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q)+'&travelmode=transit';};
   var $ = function(id){return document.getElementById(id);};
 
   function setMap(q){ $('map').src = embed(q); }
@@ -561,7 +560,7 @@
           if(it.note) body += '<div class="sub">'+esc(it.note)+'</div>';
           if(it.tags) body += '<div class="tags">'+it.tags.map(function(g){return '<span>'+esc(g)+'</span>';}).join('')+'</div>';
           if(it.optional) body += '<div class="opt">💡 추천 <b>'+esc(it.optional.title)+'</b> ('+esc(it.optional.name)+') · '+esc(it.optional.note)+'</div>';
-          var pin = it.mapQuery ? '<button type="button" class="pin" data-q="'+esc(it.mapQuery)+'" data-n="'+esc(it.title)+'" aria-label="'+esc(it.title)+' 지도에서 보기">📍</button>' : '';
+          var pin = it.mapQuery ? '<a class="go" target="_blank" rel="noopener" href="'+esc(gdir(it.mapQuery))+'" aria-label="'+esc(it.title)+' 길찾기"><span>길찾기</span></a>' : '';
           return '<li'+(it.private?' class="private"':'')+'><div class="row"><div>'+body+'</div>'+pin+'</div></li>';
         }).join('')+'</ul>'
         +(d.warning?'<div class="warn">⚠ '+esc(d.warning)+'</div>':'')
@@ -569,15 +568,8 @@
         +'</section>';
     }).join('');
 
-    // 지도 핀 → 구글 임베드 교체
+    // 상단 지도: 내 지도(My Maps) 링크 받기 전까지는 숙소 기준
     setMap(H.mapQuery);
-    $('days').addEventListener('click',function(e){
-      var b=e.target.closest('.pin'); if(!b) return;
-      document.querySelectorAll('.pin.on').forEach(function(x){x.classList.remove('on');});
-      b.classList.add('on');
-      setMap(b.dataset.q);
-      $('map').scrollIntoView({behavior:'smooth',block:'start'});
-    });
 
     // 현재 보고 있는 날짜 하이라이트
     var links = $('daynav').querySelectorAll('a');
@@ -610,7 +602,7 @@
       +'<div class="kv"><span>주소</span><span>'+esc(H.address)+'</span></div>'
       +'<div class="kv"><span>전화</span><span><a class="tel" href="tel:'+esc(H.phone)+'">'+esc(H.phone)+'</a></span></div>'
       +'<div class="kv"><span>무료 취소</span><span>'+md(H.freeCancelUntil)+'까지</span></div>'
-      +'<div class="note"><a class="tel" target="_blank" rel="noopener" href="'+gurl(H.mapQuery)+'">구글지도에서 길찾기 ↗</a></div></div>';
+      +'<div class="note"><a class="tel" target="_blank" rel="noopener" href="'+esc(gdir(H.mapQuery))+'">구글지도에서 길찾기 ↗</a></div></div>';
     var B=T.budgetPerPersonKRW;
     $('budget').innerHTML = '<div class="card"><div class="kv"><span>1인 예상</span><span><b>'
       +(B.min/1e4)+'~'+(B.max/1e4)+'만원</b></span></div><div class="note">'+esc(B.excludes.join('·'))+' 제외</div></div>';
