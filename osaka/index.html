@@ -50,11 +50,6 @@
 
   /* MAP (Google embed) */
   #map{display:block;height:300px;width:100%;border:0;background:#eee;scroll-margin-top:48px;}
-  .maplabel{display:flex;align-items:center;justify-content:space-between;gap:12px;
-    font-size:14px;color:var(--gray-600);padding:10px 28px;background:var(--gray-100);border-bottom:1px solid var(--line);}
-  .maplabel b{color:var(--ink);font-weight:700;}
-  .maplabel a{flex:0 0 auto;font-size:13px;font-weight:800;color:var(--ink);text-decoration:none;
-    border-bottom:1.5px solid var(--ink);min-height:24px;display:inline-flex;align-items:center;}
 
   /* DAY NAV */
   .daynav{position:sticky;top:48px;z-index:30;display:flex;gap:6px;padding:9px 14px;
@@ -72,10 +67,12 @@
   .d2,.daynav a[data-day="2"]{--c:#1c7ed6;--c-soft:#e7f1fb;}
   .d3,.daynav a[data-day="3"]{--c:#e8590c;--c-soft:#fff0e6;}
   .day::before{content:"";position:absolute;left:35px;top:0;bottom:0;width:1.5px;background:var(--gray-200);}
-  .day:last-child::before{bottom:auto;height:30px;}
+  .day:first-child::before{top:33px;}
+  .day:last-child::before{bottom:auto;height:33px;}
+  .day:only-child::before{display:none;}
   .dot{position:absolute;left:27px;top:25px;width:17px;height:17px;border-radius:50%;
     background:var(--c);border:2px solid #fff;box-shadow:0 0 0 2px var(--c);z-index:2;}
-  .daynum{position:absolute;left:0;top:22px;width:24px;text-align:right;font-size:13px;font-weight:800;color:var(--c);}
+  .daynum{position:absolute;left:0;top:22px;width:20px;text-align:right;font-size:13px;font-weight:800;color:var(--c);}
   .daytag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.6px;color:#fff;background:var(--c);
     padding:2px 8px;border-radius:5px;margin-bottom:7px;}
   .daytitle{font-size:19px;font-weight:800;letter-spacing:-.4px;margin-bottom:8px;}
@@ -92,9 +89,11 @@
   .opt{font-size:14px;margin-top:5px;color:var(--gray-600);}
   .opt b{color:var(--ink);}
   .private .st{color:var(--gray-400);}
-  .pin{flex:0 0 auto;appearance:none;border:1px solid var(--gray-200);background:#fff;cursor:pointer;
-    width:44px;height:44px;margin:-6px -8px -6px 0;border-radius:50%;font-size:17px;line-height:1;}
-  .pin.on{border-color:var(--c);background:var(--c-soft);}
+  .pin{flex:0 0 auto;appearance:none;border:0;background:none;cursor:pointer;position:relative;
+    width:44px;height:44px;margin:-10px -12px -10px 0;font-size:14px;line-height:1;opacity:.55;transition:opacity .2s;}
+  .pin::before{content:"";position:absolute;inset:9px;border-radius:50%;z-index:-1;transition:background .2s;}
+  .pin:hover,.pin.on{opacity:1;}
+  .pin.on::before{background:var(--c-soft);}
   .warn{margin-top:10px;font-size:14px;font-weight:700;color:#c92a2a;background:#fff5f5;padding:9px 12px;border-radius:8px;}
   .stay{display:inline-flex;align-items:center;gap:7px;margin-top:10px;font-size:14px;font-weight:700;
     color:var(--c);background:var(--c-soft);padding:7px 13px;border-radius:8px;}
@@ -142,7 +141,6 @@
 
   <div class="view" id="v-plan">
     <iframe id="map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="구글 지도"></iframe>
-    <div class="maplabel"><span>📍 <b id="mapname">숙소</b></span><a id="maplink" target="_blank" rel="noopener">구글지도에서 열기 ↗</a></div>
     <nav class="daynav" id="daynav"></nav>
     <div class="days" id="days"></div>
   </div>
@@ -515,11 +513,7 @@
   var gurl = function(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);};
   var $ = function(id){return document.getElementById(id);};
 
-  function setMap(q,label){
-    $('map').src = embed(q);
-    $('mapname').textContent = label;
-    $('maplink').href = gurl(q);
-  }
+  function setMap(q){ $('map').src = embed(q); }
 
   // 탭
   $('maintab').addEventListener('click',function(e){
@@ -567,12 +561,12 @@
     }).join('');
 
     // 지도 핀 → 구글 임베드 교체
-    setMap(H.mapQuery, H.nameKo);
+    setMap(H.mapQuery);
     $('days').addEventListener('click',function(e){
       var b=e.target.closest('.pin'); if(!b) return;
       document.querySelectorAll('.pin.on').forEach(function(x){x.classList.remove('on');});
       b.classList.add('on');
-      setMap(b.dataset.q, b.dataset.n);
+      setMap(b.dataset.q);
       $('map').scrollIntoView({behavior:'smooth',block:'start'});
     });
 
