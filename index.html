@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>오사카 여행</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"/>
+<style>
+  :root{--ink:#1a1a1a;--gray-600:#666;--gray-100:#f2f2f2;--line:#eaeaea;--paper:#fff;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Pretendard','Apple SD Gothic Neo',-apple-system,sans-serif;background:#f7f7f5;color:var(--ink);line-height:1.55;}
+  .wrap{max-width:480px;margin:0 auto;background:var(--paper);min-height:100vh;}
+  .hero{padding:44px 28px 32px;}
+  .hero h1{font-size:28px;}
+  #map{display:block;width:100%;height:300px;border:0;background:#eee;}
+  .maplabel{font-size:14px;color:var(--gray-600);padding:11px 28px;background:var(--gray-100);border-bottom:1px solid var(--line);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>오사카 여행</h1>
+    <p>날짜 미정 · 일정 준비 중</p>
+  </header>
+  <!-- Google Maps 임베드 (API 키 불필요) -->
+  <iframe id="map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+    src="https://maps.google.com/maps?q=Osaka%20Japan&z=12&output=embed" title="오사카 지도"></iframe>
+  <div class="maplabel">📍 일정이 정해지면 장소를 추가할게요</div>
+</div>
+</body>
+</html>
