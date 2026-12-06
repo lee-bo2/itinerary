@@ -13,6 +13,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>오사카 2박 3일 · 12/15–12/17</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"/>
 <style>
   :root{
@@ -57,8 +58,24 @@
   .maintab button.on::after{left:22%;right:22%;}
   .view[hidden]{display:none;}
 
-  /* MAP (Google embed) */
-  #map{display:block;height:300px;width:100%;border:0;background:#eee;scroll-margin-top:48px;}
+  /* MAP (Leaflet · 핀 탭 → 구글맵 길찾기) */
+  #map,#foodmap{height:300px;width:100%;background:#eee;border-bottom:1px solid var(--line);z-index:1;}
+  .legend{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 20px;background:var(--gray-100);border-bottom:1px solid var(--line);}
+  .legend button{appearance:none;border:1px solid transparent;background:#fff;cursor:pointer;min-height:32px;
+    display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--gray-600);padding:0 11px;border-radius:999px;}
+  .legend button i{width:10px;height:10px;border-radius:50%;background:var(--c);}
+  .legend button.off{opacity:.4;}
+  .legend span{font-size:13px;color:var(--gray-400);margin-left:auto;}
+  .mk{width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;border:2px solid #fff;
+    box-shadow:0 1px 4px rgba(0,0,0,.35);font:800 12px/20px 'Pretendard',sans-serif;text-align:center;}
+  .mk.h{background:#1a1a1a;font-size:13px;}
+  .fmk{width:14px;height:14px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);}
+  .pop{font-family:'Pretendard','Apple SD Gothic Neo',sans-serif;min-width:150px;}
+  .pop b{display:block;font-size:14px;font-weight:800;margin-bottom:2px;}
+  .pop span{display:block;font-size:13px;color:#666;margin-bottom:8px;}
+  .pop a{font-size:13px;font-weight:800;color:#1a1a1a;text-decoration:none;border-bottom:1.5px solid #1a1a1a;}
+  .leaflet-popup-content{margin:11px 13px;}
+  .leaflet-popup-content-wrapper{border-radius:10px;}
 
   /* DAY NAV */
   .daynav{position:sticky;top:48px;z-index:30;display:flex;gap:6px;padding:9px 14px;
@@ -166,7 +183,8 @@
   </div>
 
   <div class="view" id="v-plan">
-    <iframe id="map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="구글 지도"></iframe>
+    <div id="map" role="region" aria-label="일정 지도"></div>
+    <div class="legend" id="legend"></div>
     <nav class="daynav" id="daynav"></nav>
     <div class="days" id="days"></div>
   </div>
@@ -176,6 +194,7 @@
     <div class="sec"><h3>먹고 마실 것</h3><div class="card"><div class="chips" id="food"></div></div></div>
     <div class="sec" style="padding-bottom:0"><h3>맛집 36 · 구글 평점 4.7+</h3></div>
     <div class="catnav" id="catnav"></div>
+    <div id="foodmap" role="region" aria-label="맛집 지도"></div>
     <div class="src" id="fsrc"></div>
     <div id="foodlist"></div>
   </div>
@@ -190,6 +209,7 @@
   <div class="foot"><b>메리 크리스마스, 오사카 🎄</b><br>즐거운 여행 되세요</div>
 </div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <!-- 일정 데이터: 여기만 고치면 페이지에 반영됨 -->
 <script type="application/json" id="site-data">
 {
@@ -290,13 +310,17 @@
           "end": "12:30",
           "title": "입국 및 난바 이동",
           "note": "난카이선 약 40분",
-          "mapQuery": "南海 なんば駅"
+          "mapQuery": "南海 なんば駅",
+          "lat": 34.664921,
+          "lng": 135.501114
         },
         {
           "time": "12:30",
           "title": "호텔 짐 맡기기",
           "refId": "hotel",
-          "mapQuery": "GRIDS PREMIUM HOTEL OSAKA NAMBA"
+          "mapQuery": "GRIDS PREMIUM HOTEL OSAKA NAMBA",
+          "lat": 34.664755,
+          "lng": 135.498748
         },
         {
           "time": "13:00",
@@ -306,7 +330,9 @@
             "title": "스시 스에히로",
             "name": "すし処 黒門 寿恵廣",
             "note": "수요일 휴무"
-          }
+          },
+          "lat": 34.666699,
+          "lng": 135.507051
         },
         {
           "time": "14:30",
@@ -318,18 +344,24 @@
             "address": "大阪市中央区難波5-1-60",
             "verified": true
           },
-          "mapQuery": "MARKEY'S なんばCITY店"
+          "mapQuery": "MARKEY'S なんばCITY店",
+          "lat": 34.663904,
+          "lng": 135.501507
         },
         {
           "time": "16:00",
           "title": "호텔 체크인 및 휴식",
           "refId": "hotel",
-          "mapQuery": "GRIDS PREMIUM HOTEL OSAKA NAMBA"
+          "mapQuery": "GRIDS PREMIUM HOTEL OSAKA NAMBA",
+          "lat": 34.664755,
+          "lng": 135.498748
         },
         {
           "time": "17:30",
           "title": "도톤보리 산책 & 글리코상",
-          "mapQuery": "グリコサイン 道頓堀"
+          "mapQuery": "グリコサイン 道頓堀",
+          "lat": 34.669067,
+          "lng": 135.501305
         },
         {
           "time": "19:00",
@@ -338,7 +370,9 @@
         {
           "time": "20:30",
           "title": "우라난바 술집 투어",
-          "mapQuery": "裏なんば"
+          "mapQuery": "裏なんば",
+          "lat": 34.664873,
+          "lng": 135.504813
         },
         {
           "time": "22:00",
@@ -365,7 +399,9 @@
             "GU",
             "다이마루 화장품"
           ],
-          "mapQuery": "大丸心斎橋店"
+          "mapQuery": "大丸心斎橋店",
+          "lat": 34.6725,
+          "lng": 135.500888
         },
         {
           "time": "12:30",
@@ -378,7 +414,9 @@
             "스트릿 패션",
             "빈티지숍"
           ],
-          "mapQuery": "三角公園 アメリカ村"
+          "mapQuery": "三角公園 アメリカ村",
+          "lat": 34.672098,
+          "lng": 135.497928
         },
         {
           "time": "15:30",
@@ -387,7 +425,9 @@
             "편집숍",
             "소품숍"
           ],
-          "mapQuery": "オレンジストリート 堀江"
+          "mapQuery": "オレンジストリート 堀江",
+          "lat": 34.670782,
+          "lng": 135.494657
         },
         {
           "time": "17:00",
@@ -403,7 +443,9 @@
             "프로젝션 매핑",
             "강변 야경"
           ],
-          "mapQuery": "大阪市中央公会堂"
+          "mapQuery": "大阪市中央公会堂",
+          "lat": 34.69354,
+          "lng": 135.504009
         },
         {
           "time": "19:30",
@@ -432,7 +474,9 @@
           "title": "조식 및 체크아웃",
           "note": "호텔에 짐 보관",
           "refId": "hotel",
-          "mapQuery": "GRIDS PREMIUM HOTEL OSAKA NAMBA"
+          "mapQuery": "GRIDS PREMIUM HOTEL OSAKA NAMBA",
+          "lat": 34.664755,
+          "lng": 135.498748
         },
         {
           "time": "10:00",
@@ -443,7 +487,9 @@
           "end": "13:00",
           "title": "클리닉 방문",
           "note": "신사이바시 · 예약 확정",
-          "mapQuery": "アトム美容外科 心斎橋院"
+          "mapQuery": "アトム美容外科 心斎橋院",
+          "lat": 34.674358,
+          "lng": 135.503143
         },
         {
           "time": "13:00",
@@ -457,14 +503,18 @@
             "드럭스토어",
             "기념품·화장품"
           ],
-          "mapQuery": "ドン・キホーテ 道頓堀店"
+          "mapQuery": "ドン・キホーテ 道頓堀店",
+          "lat": 34.669415,
+          "lng": 135.502563
         },
         {
           "time": "15:00",
           "end": "15:30",
           "title": "숙소에서 짐 찾고 공항 이동",
           "refId": "hotel",
-          "mapQuery": "GRIDS PREMIUM HOTEL OSAKA NAMBA"
+          "mapQuery": "GRIDS PREMIUM HOTEL OSAKA NAMBA",
+          "lat": 34.664755,
+          "lng": 135.498748
         },
         {
           "time": "16:00",
@@ -569,7 +619,9 @@
       "reviews": 431,
       "area": "amemura",
       "menu": "달콤짭짤한 소스를 입혀 구운 장어 한 마리",
-      "mapQuery": "Unagi no Nakasho"
+      "mapQuery": "Unagi no Nakasho",
+      "lat": 34.670658,
+      "lng": 135.497574
     },
     {
       "name": "돈카츠 이마나라",
@@ -579,7 +631,9 @@
       "reviews": 1089,
       "area": "namba",
       "menu": "두툼한 돼지고기를 바삭하게 튀긴 돈카츠",
-      "mapQuery": "Tonkatsu Imanara"
+      "mapQuery": "Tonkatsu Imanara",
+      "lat": 34.667641,
+      "lng": 135.503479
     },
     {
       "name": "돈카츠 뉴베이브 토요사키",
@@ -589,7 +643,9 @@
       "reviews": 3631,
       "area": "far",
       "menu": "육즙 가득 머금은 두툼한 로스카츠",
-      "mapQuery": "Tonkatsu New Babe Toyosaki"
+      "mapQuery": "Tonkatsu New Babe Toyosaki",
+      "lat": 34.710648,
+      "lng": 135.499435
     },
     {
       "name": "규카츠 모토무라 난바",
@@ -599,7 +655,9 @@
       "reviews": 26423,
       "area": "namba",
       "menu": "바삭한 규카츠를 화로에 구워 먹는 곳",
-      "mapQuery": "Gyukatsu Motomura Namba"
+      "mapQuery": "Gyukatsu Motomura Namba",
+      "lat": 34.666618,
+      "lng": 135.501053
     },
     {
       "name": "아게텐카 히가시신사이바시",
@@ -609,7 +667,9 @@
       "reviews": 1911,
       "area": "shinsaibashi",
       "menu": "고기·해산물을 바삭하게 튀긴 쿠시카츠",
-      "mapQuery": "Agetenka Higashi-Shinsaibashi"
+      "mapQuery": "Agetenka Higashi-Shinsaibashi",
+      "lat": 34.673367,
+      "lng": 135.503357
     },
     {
       "name": "도톤보리 쿠로후네",
@@ -619,7 +679,9 @@
       "reviews": 2660,
       "area": "shinsaibashi",
       "menu": "직화로 구운 장어를 밥 위에 듬뿍",
-      "mapQuery": "Dotonbori Kurofune"
+      "mapQuery": "Dotonbori Kurofune",
+      "lat": 34.670395,
+      "lng": 135.50177
     },
     {
       "name": "우나기야 하나미치 난바",
@@ -629,7 +691,9 @@
       "reviews": 2635,
       "area": "namba",
       "menu": "겉은 바삭, 속은 촉촉한 장어덮밥",
-      "mapQuery": "Unagiya Hanamichi Namba"
+      "mapQuery": "Unagiya Hanamichi Namba",
+      "lat": 34.664074,
+      "lng": 135.505234
     },
     {
       "name": "이즈모 우나기",
@@ -639,7 +703,9 @@
       "reviews": 3253,
       "area": "far",
       "menu": "장어구이를 산처럼 올린 덮밥",
-      "mapQuery": "Izumo Unagi Fukushima"
+      "mapQuery": "Izumo Unagi Fukushima",
+      "lat": 34.696369,
+      "lng": 135.486557
     },
     {
       "name": "덴푸라 아가리",
@@ -659,7 +725,9 @@
       "reviews": 5089,
       "area": "far",
       "menu": "비장탄에 구운 미야자키 토종닭 꼬치",
-      "mapQuery": "TORA-TORI-YA Umeda"
+      "mapQuery": "TORA-TORI-YA Umeda",
+      "lat": 34.699547,
+      "lng": 135.501266
     },
     {
       "name": "후와토로 우메다",
@@ -669,7 +737,9 @@
       "reviews": 1217,
       "area": "far",
       "menu": "치즈·명란마요를 올린 오코노미야키",
-      "mapQuery": "Umeda Fuwatoro"
+      "mapQuery": "Umeda Fuwatoro",
+      "lat": 34.699551,
+      "lng": 135.501373
     },
     {
       "name": "쿠시카츠 시로타야",
@@ -679,7 +749,9 @@
       "reviews": 1234,
       "area": "namba",
       "menu": "꼬치튀김을 골라 먹는 오사카식 한 상",
-      "mapQuery": "Kushikatsu Shirotaya"
+      "mapQuery": "Kushikatsu Shirotaya",
+      "lat": 34.665588,
+      "lng": 135.502197
     },
     {
       "name": "우노타케 카스우동",
@@ -689,7 +761,9 @@
       "reviews": 863,
       "area": "amemura",
       "menu": "고소한 카스와 깊은 육수의 오사카 우동",
-      "mapQuery": "Unotake Kasu Udon"
+      "mapQuery": "Unotake Kasu Udon",
+      "lat": 34.670647,
+      "lng": 135.499329
     },
     {
       "name": "텐동 마쓰야마",
@@ -699,7 +773,9 @@
       "reviews": 818,
       "area": "namba",
       "menu": "제철 튀김을 수북하게 올린 텐동",
-      "mapQuery": "Tendon Matsuyama"
+      "mapQuery": "Tendon Matsuyama",
+      "lat": 34.668034,
+      "lng": 135.50528
     },
     {
       "name": "덴푸라 사쿠게쓰",
@@ -709,7 +785,9 @@
       "reviews": 180,
       "area": "shinsaibashi",
       "menu": "얇고 가벼운 튀김옷의 덴푸라",
-      "mapQuery": "Tempura Sakugetsu"
+      "mapQuery": "Tempura Sakugetsu",
+      "lat": 34.669998,
+      "lng": 135.508194
     },
     {
       "name": "텐캐럿 오사카 덴푸라",
@@ -719,7 +797,9 @@
       "reviews": 790,
       "area": "shinsaibashi",
       "menu": "갓 튀긴 해산물·채소 덴푸라",
-      "mapQuery": "Ten-carat Osaka Tempura"
+      "mapQuery": "Ten-carat Osaka Tempura",
+      "lat": 34.672131,
+      "lng": 135.503265
     },
     {
       "name": "모에기",
@@ -729,7 +809,9 @@
       "reviews": 1054,
       "area": "namba",
       "menu": "겉은 노릇, 속은 촉촉한 철판 오코노미야키",
-      "mapQuery": "Moegi Okonomiyaki Namba"
+      "mapQuery": "Moegi Okonomiyaki Namba",
+      "lat": 34.663654,
+      "lng": 135.504791
     },
     {
       "name": "오코 펀 오코노미야키 바",
@@ -739,7 +821,9 @@
       "reviews": 2671,
       "area": "dotonbori",
       "menu": "토핑을 골라 먹는 비건 오코노미야키",
-      "mapQuery": "OKO Fun Okonomiyaki Bar"
+      "mapQuery": "OKO Fun Okonomiyaki Bar",
+      "lat": 34.668694,
+      "lng": 135.498169
     },
     {
       "name": "우동 타마타마",
@@ -749,7 +833,9 @@
       "reviews": 3897,
       "area": "shinsaibashi",
       "menu": "탱글한 면발에 진한 육수의 우동",
-      "mapQuery": "Udon Tamatama"
+      "mapQuery": "Udon Tamatama",
+      "lat": 34.670368,
+      "lng": 135.50296
     },
     {
       "name": "우동 마레",
@@ -759,7 +845,9 @@
       "reviews": 232,
       "area": "dotonbori",
       "menu": "쫄깃한 수제 면 우동",
-      "mapQuery": "Udon Mare Dotonbori"
+      "mapQuery": "Udon Mare Dotonbori",
+      "lat": 34.668583,
+      "lng": 135.508163
     },
     {
       "name": "오사카 할랄 라멘 와규테이",
@@ -769,7 +857,9 @@
       "reviews": 470,
       "area": "shinsaibashi",
       "menu": "부드러운 와규와 깊은 육수의 라멘",
-      "mapQuery": "Osaka Halal Ramen Wagyu-tei"
+      "mapQuery": "Osaka Halal Ramen Wagyu-tei",
+      "lat": 34.67205,
+      "lng": 135.502365
     },
     {
       "name": "오코노미야키 사카바 O",
@@ -779,7 +869,9 @@
       "reviews": 1363,
       "area": "namba",
       "menu": "소스·가쓰오부시 듬뿍 오코노미야키",
-      "mapQuery": "Okonomiyaki Sakaba O Namba"
+      "mapQuery": "Okonomiyaki Sakaba O Namba",
+      "lat": 34.668125,
+      "lng": 135.500839
     },
     {
       "name": "오코노미야키 미츠키",
@@ -789,7 +881,9 @@
       "reviews": 1225,
       "area": "shinsaibashi",
       "menu": "철판에서 노릇하게 구운 오사카식",
-      "mapQuery": "Okonomiyaki Mitsuki Soemoncho"
+      "mapQuery": "Okonomiyaki Mitsuki Soemoncho",
+      "lat": 34.670231,
+      "lng": 135.504318
     },
     {
       "name": "치토세",
@@ -799,7 +893,9 @@
       "reviews": 1819,
       "area": "far",
       "menu": "돼지고기·양배추 가득 정통 오코노미야키",
-      "mapQuery": "Chitose Okonomiyaki Taishi"
+      "mapQuery": "Chitose Okonomiyaki Taishi",
+      "lat": 34.647522,
+      "lng": 135.504639
     },
     {
       "name": "오사카 오마카세 스시&와규",
@@ -809,7 +905,9 @@
       "reviews": 727,
       "area": "shinsaibashi",
       "menu": "초밥과 와규를 한 코스로",
-      "mapQuery": "Osaka Omakase Sushi & Wagyu"
+      "mapQuery": "Osaka Omakase Sushi & Wagyu",
+      "lat": 34.67379,
+      "lng": 135.503296
     },
     {
       "name": "규몬 오사카 도톤보리",
@@ -819,7 +917,9 @@
       "reviews": 13454,
       "area": "dotonbori",
       "menu": "진한 국물에 와규를 올린 라멘",
-      "mapQuery": "Gyumon Osaka Dotonbori"
+      "mapQuery": "Gyumon Osaka Dotonbori",
+      "lat": 34.668774,
+      "lng": 135.50087
     },
     {
       "name": "라멘 초로",
@@ -829,7 +929,9 @@
       "reviews": 2642,
       "area": "far",
       "menu": "깔끔한 국물과 탄력 있는 면",
-      "mapQuery": "Ramen Choro Uchihonmachi"
+      "mapQuery": "Ramen Choro Uchihonmachi",
+      "lat": 34.683353,
+      "lng": 135.51239
     },
     {
       "name": "와규 라멘 오사카역",
@@ -839,7 +941,9 @@
       "reviews": 662,
       "area": "far",
       "menu": "불향 입힌 와규 라멘",
-      "mapQuery": "Wagyu Ramen Osaka Station"
+      "mapQuery": "Wagyu Ramen Osaka Station",
+      "lat": 34.700844,
+      "lng": 135.501373
     },
     {
       "name": "도톤보리 와규 스테이크",
@@ -849,7 +953,9 @@
       "reviews": 193,
       "area": "shinsaibashi",
       "menu": "겉은 노릇, 속은 촉촉한 와규 스테이크",
-      "mapQuery": "Wagyu Steak Kobe Beef Dotonbori"
+      "mapQuery": "Wagyu Steak Kobe Beef Dotonbori",
+      "lat": 34.673874,
+      "lng": 135.503296
     },
     {
       "name": "우라난바 스시 토후지",
@@ -859,7 +965,9 @@
       "reviews": 2633,
       "area": "namba",
       "menu": "제철 생선 초밥과 사시미",
-      "mapQuery": "Uranamba Sushi Tofuji"
+      "mapQuery": "Uranamba Sushi Tofuji",
+      "lat": 34.666412,
+      "lng": 135.50499
     },
     {
       "name": "스시 본본 오사카 난바",
@@ -869,7 +977,9 @@
       "reviews": 183,
       "area": "namba",
       "menu": "정갈하게 차려내는 계절 초밥",
-      "mapQuery": "Sushi Bonbon Osaka Namba"
+      "mapQuery": "Sushi Bonbon Osaka Namba",
+      "lat": 34.666874,
+      "lng": 135.502014
     },
     {
       "name": "스시히로",
@@ -879,7 +989,9 @@
       "reviews": 635,
       "area": "far",
       "menu": "네타가 두툼한 초밥",
-      "mapQuery": "Sushihiro Ebisunishi"
+      "mapQuery": "Sushihiro Ebisunishi",
+      "lat": 34.651112,
+      "lng": 135.504135
     },
     {
       "name": "야키니쿠 로쿠노미야",
@@ -889,7 +1001,9 @@
       "reviews": 16976,
       "area": "shinsaibashi",
       "menu": "고기요리와 와규 육회 한 상",
-      "mapQuery": "Yakiniku Rokunomiya Shinsaibashi"
+      "mapQuery": "Yakiniku Rokunomiya Shinsaibashi",
+      "lat": 34.669487,
+      "lng": 135.50177
     },
     {
       "name": "다이보쿠조",
@@ -899,7 +1013,9 @@
       "reviews": 6576,
       "area": "dotonbori",
       "menu": "푸짐하게 즐기는 야키니쿠",
-      "mapQuery": "Daibokujou Dotonbori"
+      "mapQuery": "Daibokujou Dotonbori",
+      "lat": 34.668797,
+      "lng": 135.501846
     },
     {
       "name": "와규 투 월드와이드",
@@ -909,7 +1025,9 @@
       "reviews": 339,
       "area": "shinsaibashi",
       "menu": "와규 패티·아보카도 버거",
-      "mapQuery": "Wagyu to Worldwide Osaka"
+      "mapQuery": "Wagyu to Worldwide Osaka",
+      "lat": 34.676109,
+      "lng": 135.498871
     },
     {
       "name": "고베 비프 엠퍼러 스테이크",
@@ -919,7 +1037,9 @@
       "reviews": 244,
       "area": "amemura",
       "menu": "철판에 구운 고베규 스테이크",
-      "mapQuery": "KOBE Beef Emperor Steak Osaka"
+      "mapQuery": "KOBE Beef Emperor Steak Osaka",
+      "lat": 34.669418,
+      "lng": 135.499908
     }
   ]
 }
@@ -928,22 +1048,80 @@
 (function(){
   var esc = function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
   var md = function(d){var p=d.split('-');return (+p[1])+'/'+(+p[2]);};
-  var embed = function(q){return 'https://maps.google.com/maps?q='+encodeURIComponent(q)+'&z=15&hl=ko&output=embed';};
   var GO = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M21.71 11.29l-9-9a1 1 0 0 0-1.42 0l-9 9a1 1 0 0 0 0 1.42l9 9a1 1 0 0 0 1.42 0l9-9a1 1 0 0 0 0-1.42zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5-3.5 3.5z"/></svg>';
   var gdir = function(q){return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q)+'&travelmode=transit';};
   var $ = function(id){return document.getElementById(id);};
 
-  function setMap(q){ $('map').src = embed(q); }
 
   // 탭
   $('maintab').addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b) return;
     [].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});
     ['plan','shop','info'].forEach(function(v){$('v-'+v).hidden = v!==b.dataset.view;});
+    setTimeout(function(){ [planMap,foodMap].forEach(function(m){ if(m) m.invalidateSize(); });
+      if(b.dataset.view==='shop' && foodMap && !foodMap._fitted){ foodMap.fitBounds(foodMap._b,{padding:[30,30]}); foodMap._fitted=1; } },60);
     window.scrollTo({top:$('maintab').offsetTop,behavior:'smooth'});
   });
 
-  render(JSON.parse($('site-data').textContent));
+
+
+  // ---------- 지도 (Leaflet + CARTO 타일, 핀 탭 → 구글맵 길찾기) ----------
+  var planMap=null, foodMap=null, foodMarkers=[];
+  var DAYC={1:'#0ca678',2:'#1c7ed6',3:'#e8590c'};
+  var CATC={'장어':'#7048e8','돈카츠':'#e8590c','쿠시카츠':'#f08c00','덴푸라':'#d6336c','오코노미야키':'#c92a2a',
+            '우동':'#0c8599','라멘':'#2f9e44','스시':'#1c7ed6','와규':'#862e9c','야키토리':'#5c940d'};
+  function km(a,b){var R=6371,t=Math.PI/180,dLa=(b.lat-a.lat)*t,dLo=(b.lng-a.lng)*t;
+    var x=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dLo/2)*Math.sin(dLo/2);
+    var d=2*R*Math.asin(Math.sqrt(x)); return d<1?Math.round(d*1000/50)*50+'m':d.toFixed(1)+'km';}
+  function pop(title,sub,q){return '<div class="pop"><b>'+esc(title)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')
+    +'<a href="'+esc(gdir(q))+'" target="_blank" rel="noopener">구글맵 길찾기 →</a></div>';}
+  function baseMap(id){
+    var m=L.map(id,{scrollWheelZoom:false,zoomControl:true,tap:true});
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+      {attribution:'© OpenStreetMap © CARTO',maxZoom:19}).addTo(m);
+    return m;
+  }
+  function hotelMarker(H){
+    return L.marker([H.lat,H.lng],{icon:L.divIcon({className:'',html:'<div class="mk h">🏨</div>',iconSize:[24,24],iconAnchor:[12,12]}),zIndexOffset:1000})
+      .bindPopup(pop(H.nameKo,'숙소',H.mapQuery));
+  }
+  function initPlanMap(D){
+    if(!window.L){ $('map').style.display='none'; $('legend').style.display='none'; return; }
+    var H=D.hotel, m=planMap=baseMap('map'), layers={}, all=[[H.lat,H.lng]];
+    hotelMarker(H).addTo(m);
+    D.days.forEach(function(d){
+      var c=DAYC[d.day], g=L.layerGroup(), pts=[], n=0;
+      d.items.forEach(function(it){
+        if(!it.lat || it.refId==='hotel') { if(it.refId==='hotel') pts.push([H.lat,H.lng]); return; }
+        n++; pts.push([it.lat,it.lng]); all.push([it.lat,it.lng]);
+        L.marker([it.lat,it.lng],{icon:L.divIcon({className:'',html:'<div class="mk" style="--c:'+c+'">'+n+'</div>',iconSize:[24,24],iconAnchor:[12,12]})})
+          .bindPopup(pop(it.title, md(d.date)+' '+it.time+(it.end?'–'+it.end:''), it.mapQuery)).addTo(g);
+      });
+      if(pts.length>1) L.polyline(pts,{color:c,weight:3,opacity:.55,dashArray:'6 6'}).addTo(g);
+      g.addTo(m); layers[d.day]=g;
+    });
+    m.fitBounds(all,{padding:[24,24]});
+    $('legend').innerHTML = D.days.map(function(d){return '<button type="button" data-day="'+d.day+'" style="--c:'+DAYC[d.day]+'"><i></i>'+md(d.date)+'</button>';}).join('')
+      +'<span>핀 탭 → 구글맵 길찾기</span>';
+    $('legend').addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b) return;
+      var g=layers[b.dataset.day], off=b.classList.toggle('off');
+      if(off) g.remove(); else g.addTo(m);
+    });
+  }
+  function initFoodMap(D){
+    if(!window.L){ $('foodmap').style.display='none'; return; }
+    var H=D.hotel, m=foodMap=baseMap('foodmap'), pts=[[H.lat,H.lng]];
+    hotelMarker(H).addTo(m);
+    D.restaurants.forEach(function(r){
+      if(!r.lat) return;
+      var mk=L.marker([r.lat,r.lng],{icon:L.divIcon({className:'',html:'<div class="fmk" style="--c:'+(CATC[r.cat]||'#495057')+'"></div>',iconSize:[14,14],iconAnchor:[7,7]})})
+        .bindPopup(pop(r.name,r.cat+' · ★'+r.rating.toFixed(1)+' · 숙소에서 '+km(H,r),r.mapQuery)).addTo(m);
+      foodMarkers.push({m:mk,cat:r.cat});
+      if(r.area!=='far') pts.push([r.lat,r.lng]);
+    });
+    m._b=pts; m.fitBounds(pts,{padding:[30,30]});
+  }
 
   function render(D){
     var T=D.trip, H=D.hotel, F=D.flights;
@@ -980,8 +1158,7 @@
         +'</section>';
     }).join('');
 
-    // 상단 지도: 내 지도(My Maps) 링크 받기 전까지는 숙소 기준
-    setMap(H.mapQuery);
+    initPlanMap(D);
 
     // 현재 보고 있는 날짜 하이라이트
     var links = $('daynav').querySelectorAll('a');
@@ -1002,7 +1179,7 @@
     // 맛집: 구역별 목록 + 메뉴 필터, 탭하면 구글맵 길찾기
     var RS=D.restaurants||[], cats=['전체'];
     RS.forEach(function(r){ if(cats.indexOf(r.cat)<0) cats.push(r.cat); });
-    $('catnav').innerHTML = cats.map(function(c,i){return '<button type="button" data-cat="'+esc(c)+'"'+(i?'':' class="on"')+'>'+esc(c)+'</button>';}).join('');
+    $('catnav').innerHTML = cats.map(function(c,i){return '<button type="button" data-cat="'+esc(c)+'"'+(i?'':' class="on"')+'>'+(i?'<i style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px;background:'+(CATC[c]||'#495057')+'"></i>':'')+esc(c)+'</button>';}).join('');
     var S=D.restaurantsSource; if(S) $('fsrc').innerHTML = '출처 <a href="'+esc(S.url)+'" target="_blank" rel="noopener">'+esc(S.title)+'</a> · '+esc(S.note);
     $('foodlist').innerHTML = D.restaurantAreas.map(function(a){
       var list = RS.filter(function(r){return r.area===a.id;})
@@ -1012,16 +1189,18 @@
         + list.map(function(r){
           return '<li data-cat="'+esc(r.cat)+'"><div><div class="fname">'+esc(r.name)+'<em>'+esc(r.cat)+'</em></div>'
             +'<div class="fsub">'+esc(r.menu)+'</div>'
-            +'<div class="frate"><b>★ '+r.rating.toFixed(1)+'</b> ('+r.reviews.toLocaleString()+') · '+esc(r.nameEn)+'</div></div>'
+            +'<div class="frate"><b>★ '+r.rating.toFixed(1)+'</b> ('+r.reviews.toLocaleString()+')'+(r.lat?' · 숙소에서 '+km(H,r):'')+'</div></div>'
             +'<a class="go" target="_blank" rel="noopener" href="'+esc(gdir(r.mapQuery))+'" aria-label="'+esc(r.name)+' 길찾기" title="길찾기">'+GO+'</a></li>';
         }).join('')+'</ul></section>';
     }).join('');
+    initFoodMap(D);
     $('catnav').addEventListener('click',function(e){
       var b=e.target.closest('button'); if(!b) return;
       [].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});
       var c=b.dataset.cat;
       document.querySelectorAll('.flist li').forEach(function(li){li.hidden = c!=='전체' && li.dataset.cat!==c;});
       document.querySelectorAll('.fsec').forEach(function(sec){sec.hidden = !sec.querySelector('li:not([hidden])');});
+      foodMarkers.forEach(function(x){ var on = c==='전체' || x.cat===c; if(on) x.m.addTo(foodMap); else x.m.remove(); });
     });
 
     // 항공·숙소
@@ -1045,6 +1224,8 @@
       +(B.min/1e4)+'~'+(B.max/1e4)+'만원</b></span></div><div class="note">'+esc(B.excludes.join('·'))+' 제외</div></div>';
     $('tips').innerHTML = D.tips.map(function(t){return '<li>'+esc(t)+'</li>';}).join('');
   }
+
+  render(JSON.parse($('site-data').textContent));
 })();
 </script>
 </body>
