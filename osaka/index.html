@@ -115,6 +115,26 @@
   .card .note{font-size:14px;color:var(--gray-600);margin-top:6px;}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
   .chips span{font-size:14px;padding:5px 11px;border-radius:999px;background:var(--gray-100);}
+  /* 맛집 */
+  .catnav{position:sticky;top:48px;z-index:30;display:flex;gap:6px;padding:9px 14px;overflow-x:auto;
+    background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);}
+  .catnav::-webkit-scrollbar{display:none;}
+  .catnav button{flex:0 0 auto;appearance:none;border:0;cursor:pointer;font-size:14px;font-weight:700;color:var(--gray-600);
+    padding:7px 14px;border-radius:999px;background:var(--gray-100);white-space:nowrap;}
+  .catnav button.on{background:var(--ink);color:#fff;}
+  .src{font-size:13px;color:var(--gray-400);padding:12px 28px 0;}
+  .src a{color:var(--gray-600);}
+  .fsec{padding:18px 28px 2px;--c:#1a1a1a;--c-soft:var(--gray-100);}
+  .fsec[hidden],.flist li[hidden]{display:none;}
+  .fsec h4{font-size:16px;font-weight:800;letter-spacing:-.3px;margin-bottom:2px;}
+  .fsec h4 small{font-size:13px;font-weight:600;color:var(--gray-400);margin-left:6px;}
+  .flist{list-style:none;}
+  .flist li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--gray-100);}
+  .fname{font-size:15px;font-weight:700;line-height:1.35;}
+  .fname em{font-style:normal;font-size:12px;font-weight:800;color:var(--gray-600);background:var(--gray-100);padding:1px 6px;border-radius:4px;margin-left:6px;vertical-align:1px;}
+  .fsub{font-size:13px;color:var(--gray-600);margin-top:1px;}
+  .frate{font-size:13px;color:var(--gray-400);margin-top:1px;font-variant-numeric:tabular-nums;}
+  .frate b{color:#e8590c;font-weight:800;}
   .tips{list-style:none;}
   .tips li{font-size:14px;padding:8px 0 8px 18px;position:relative;border-bottom:1px solid var(--gray-100);}
   .tips li::before{content:"✓";position:absolute;left:0;font-weight:800;color:#0ca678;}
@@ -154,6 +174,10 @@
   <div class="view" id="v-shop" hidden>
     <div class="sec"><h3>쇼핑 리스트</h3><div id="shopping"></div></div>
     <div class="sec"><h3>먹고 마실 것</h3><div class="card"><div class="chips" id="food"></div></div></div>
+    <div class="sec" style="padding-bottom:0"><h3>맛집 36 · 구글 평점 4.7+</h3></div>
+    <div class="catnav" id="catnav"></div>
+    <div class="src" id="fsrc"></div>
+    <div id="foodlist"></div>
   </div>
 
   <div class="view" id="v-info" hidden>
@@ -508,6 +532,395 @@
     "공항에서는 세관(면세 확인) 먼저, 그다음 수하물 위탁",
     "영수증·물건은 기내 또는 세관 확인 전까지 꼭 보관",
     "호텔 무료 취소는 12/12까지 · 체크인 전·체크아웃 후 짐 보관 가능"
+  ],
+  "restaurantsSource": {
+    "title": "오사카 구글맵 4.7+ 맛집 36곳",
+    "url": "https://www.instagram.com/p/DdRCof9gWjq/",
+    "note": "평점·리뷰 수는 게시물 기준"
+  },
+  "restaurantAreas": [
+    {
+      "id": "namba",
+      "name": "난바·센니치마에·우라난바"
+    },
+    {
+      "id": "dotonbori",
+      "name": "도톤보리"
+    },
+    {
+      "id": "shinsaibashi",
+      "name": "신사이바시"
+    },
+    {
+      "id": "amemura",
+      "name": "아메무라·니시신사이바시"
+    },
+    {
+      "id": "far",
+      "name": "조금 멀리 (우메다·후쿠시마 등)"
+    }
+  ],
+  "restaurants": [
+    {
+      "name": "우나기노 나카쇼",
+      "nameEn": "Unagi no Nakasho",
+      "cat": "장어",
+      "rating": 4.9,
+      "reviews": 431,
+      "area": "amemura",
+      "menu": "달콤짭짤한 소스를 입혀 구운 장어 한 마리",
+      "mapQuery": "Unagi no Nakasho"
+    },
+    {
+      "name": "돈카츠 이마나라",
+      "nameEn": "Tonkatsu Imanara",
+      "cat": "돈카츠",
+      "rating": 4.8,
+      "reviews": 1089,
+      "area": "namba",
+      "menu": "두툼한 돼지고기를 바삭하게 튀긴 돈카츠",
+      "mapQuery": "Tonkatsu Imanara"
+    },
+    {
+      "name": "돈카츠 뉴베이브 토요사키",
+      "nameEn": "Tonkatsu New Babe Toyosaki",
+      "cat": "돈카츠",
+      "rating": 4.8,
+      "reviews": 3631,
+      "area": "far",
+      "menu": "육즙 가득 머금은 두툼한 로스카츠",
+      "mapQuery": "Tonkatsu New Babe Toyosaki"
+    },
+    {
+      "name": "규카츠 모토무라 난바",
+      "nameEn": "Gyukatsu Motomura Namba",
+      "cat": "돈카츠",
+      "rating": 4.9,
+      "reviews": 26423,
+      "area": "namba",
+      "menu": "바삭한 규카츠를 화로에 구워 먹는 곳",
+      "mapQuery": "Gyukatsu Motomura Namba"
+    },
+    {
+      "name": "아게텐카 히가시신사이바시",
+      "nameEn": "Agetenka Higashi-Shinsaibashi",
+      "cat": "쿠시카츠",
+      "rating": 4.9,
+      "reviews": 1911,
+      "area": "shinsaibashi",
+      "menu": "고기·해산물을 바삭하게 튀긴 쿠시카츠",
+      "mapQuery": "Agetenka Higashi-Shinsaibashi"
+    },
+    {
+      "name": "도톤보리 쿠로후네",
+      "nameEn": "Dotonbori Kurofune",
+      "cat": "장어",
+      "rating": 4.9,
+      "reviews": 2660,
+      "area": "shinsaibashi",
+      "menu": "직화로 구운 장어를 밥 위에 듬뿍",
+      "mapQuery": "Dotonbori Kurofune"
+    },
+    {
+      "name": "우나기야 하나미치 난바",
+      "nameEn": "Unagiya Hanamichi Namba",
+      "cat": "장어",
+      "rating": 5.0,
+      "reviews": 2635,
+      "area": "namba",
+      "menu": "겉은 바삭, 속은 촉촉한 장어덮밥",
+      "mapQuery": "Unagiya Hanamichi Namba"
+    },
+    {
+      "name": "이즈모 우나기",
+      "nameEn": "Izumo Unagi Fukushima",
+      "cat": "장어",
+      "rating": 4.7,
+      "reviews": 3253,
+      "area": "far",
+      "menu": "장어구이를 산처럼 올린 덮밥",
+      "mapQuery": "Izumo Unagi Fukushima"
+    },
+    {
+      "name": "덴푸라 아가리",
+      "nameEn": "Tempura Agari Osaka",
+      "cat": "덴푸라",
+      "rating": 4.9,
+      "reviews": 188,
+      "area": "far",
+      "menu": "제철 재료를 섬세하게 튀긴 덴푸라",
+      "mapQuery": "Tempura Agari Osaka"
+    },
+    {
+      "name": "토라토리야 우메다",
+      "nameEn": "TORA-TORI-YA Umeda",
+      "cat": "야키토리",
+      "rating": 4.7,
+      "reviews": 5089,
+      "area": "far",
+      "menu": "비장탄에 구운 미야자키 토종닭 꼬치",
+      "mapQuery": "TORA-TORI-YA Umeda"
+    },
+    {
+      "name": "후와토로 우메다",
+      "nameEn": "Umeda Fuwatoro",
+      "cat": "오코노미야키",
+      "rating": 4.8,
+      "reviews": 1217,
+      "area": "far",
+      "menu": "치즈·명란마요를 올린 오코노미야키",
+      "mapQuery": "Umeda Fuwatoro"
+    },
+    {
+      "name": "쿠시카츠 시로타야",
+      "nameEn": "Kushikatsu Shirotaya",
+      "cat": "쿠시카츠",
+      "rating": 4.7,
+      "reviews": 1234,
+      "area": "namba",
+      "menu": "꼬치튀김을 골라 먹는 오사카식 한 상",
+      "mapQuery": "Kushikatsu Shirotaya"
+    },
+    {
+      "name": "우노타케 카스우동",
+      "nameEn": "Unotake Kasu Udon",
+      "cat": "우동",
+      "rating": 4.7,
+      "reviews": 863,
+      "area": "amemura",
+      "menu": "고소한 카스와 깊은 육수의 오사카 우동",
+      "mapQuery": "Unotake Kasu Udon"
+    },
+    {
+      "name": "텐동 마쓰야마",
+      "nameEn": "Tendon Matsuyama",
+      "cat": "덴푸라",
+      "rating": 4.9,
+      "reviews": 818,
+      "area": "namba",
+      "menu": "제철 튀김을 수북하게 올린 텐동",
+      "mapQuery": "Tendon Matsuyama"
+    },
+    {
+      "name": "덴푸라 사쿠게쓰",
+      "nameEn": "Tempura Sakugetsu",
+      "cat": "덴푸라",
+      "rating": 5.0,
+      "reviews": 180,
+      "area": "shinsaibashi",
+      "menu": "얇고 가벼운 튀김옷의 덴푸라",
+      "mapQuery": "Tempura Sakugetsu"
+    },
+    {
+      "name": "텐캐럿 오사카 덴푸라",
+      "nameEn": "Ten-carat Osaka Tempura",
+      "cat": "덴푸라",
+      "rating": 4.8,
+      "reviews": 790,
+      "area": "shinsaibashi",
+      "menu": "갓 튀긴 해산물·채소 덴푸라",
+      "mapQuery": "Ten-carat Osaka Tempura"
+    },
+    {
+      "name": "모에기",
+      "nameEn": "Moegi Okonomiyaki Namba",
+      "cat": "오코노미야키",
+      "rating": 4.7,
+      "reviews": 1054,
+      "area": "namba",
+      "menu": "겉은 노릇, 속은 촉촉한 철판 오코노미야키",
+      "mapQuery": "Moegi Okonomiyaki Namba"
+    },
+    {
+      "name": "오코 펀 오코노미야키 바",
+      "nameEn": "OKO Fun Okonomiyaki Bar",
+      "cat": "오코노미야키",
+      "rating": 4.7,
+      "reviews": 2671,
+      "area": "dotonbori",
+      "menu": "토핑을 골라 먹는 비건 오코노미야키",
+      "mapQuery": "OKO Fun Okonomiyaki Bar"
+    },
+    {
+      "name": "우동 타마타마",
+      "nameEn": "Udon Tamatama",
+      "cat": "우동",
+      "rating": 4.7,
+      "reviews": 3897,
+      "area": "shinsaibashi",
+      "menu": "탱글한 면발에 진한 육수의 우동",
+      "mapQuery": "Udon Tamatama"
+    },
+    {
+      "name": "우동 마레",
+      "nameEn": "Udon Mare Dotonbori",
+      "cat": "우동",
+      "rating": 4.8,
+      "reviews": 232,
+      "area": "dotonbori",
+      "menu": "쫄깃한 수제 면 우동",
+      "mapQuery": "Udon Mare Dotonbori"
+    },
+    {
+      "name": "오사카 할랄 라멘 와규테이",
+      "nameEn": "Osaka Halal Ramen Wagyu-tei",
+      "cat": "라멘",
+      "rating": 4.9,
+      "reviews": 470,
+      "area": "shinsaibashi",
+      "menu": "부드러운 와규와 깊은 육수의 라멘",
+      "mapQuery": "Osaka Halal Ramen Wagyu-tei"
+    },
+    {
+      "name": "오코노미야키 사카바 O",
+      "nameEn": "Okonomiyaki Sakaba O Namba",
+      "cat": "오코노미야키",
+      "rating": 4.7,
+      "reviews": 1363,
+      "area": "namba",
+      "menu": "소스·가쓰오부시 듬뿍 오코노미야키",
+      "mapQuery": "Okonomiyaki Sakaba O Namba"
+    },
+    {
+      "name": "오코노미야키 미츠키",
+      "nameEn": "Okonomiyaki Mitsuki Soemoncho",
+      "cat": "오코노미야키",
+      "rating": 4.8,
+      "reviews": 1225,
+      "area": "shinsaibashi",
+      "menu": "철판에서 노릇하게 구운 오사카식",
+      "mapQuery": "Okonomiyaki Mitsuki Soemoncho"
+    },
+    {
+      "name": "치토세",
+      "nameEn": "Chitose Okonomiyaki Taishi",
+      "cat": "오코노미야키",
+      "rating": 4.7,
+      "reviews": 1819,
+      "area": "far",
+      "menu": "돼지고기·양배추 가득 정통 오코노미야키",
+      "mapQuery": "Chitose Okonomiyaki Taishi"
+    },
+    {
+      "name": "오사카 오마카세 스시&와규",
+      "nameEn": "Osaka Omakase Sushi & Wagyu",
+      "cat": "스시",
+      "rating": 4.9,
+      "reviews": 727,
+      "area": "shinsaibashi",
+      "menu": "초밥과 와규를 한 코스로",
+      "mapQuery": "Osaka Omakase Sushi & Wagyu"
+    },
+    {
+      "name": "규몬 오사카 도톤보리",
+      "nameEn": "Gyumon Osaka Dotonbori",
+      "cat": "라멘",
+      "rating": 4.8,
+      "reviews": 13454,
+      "area": "dotonbori",
+      "menu": "진한 국물에 와규를 올린 라멘",
+      "mapQuery": "Gyumon Osaka Dotonbori"
+    },
+    {
+      "name": "라멘 초로",
+      "nameEn": "Ramen Choro Uchihonmachi",
+      "cat": "라멘",
+      "rating": 4.8,
+      "reviews": 2642,
+      "area": "far",
+      "menu": "깔끔한 국물과 탄력 있는 면",
+      "mapQuery": "Ramen Choro Uchihonmachi"
+    },
+    {
+      "name": "와규 라멘 오사카역",
+      "nameEn": "Wagyu Ramen Osaka Station",
+      "cat": "라멘",
+      "rating": 4.7,
+      "reviews": 662,
+      "area": "far",
+      "menu": "불향 입힌 와규 라멘",
+      "mapQuery": "Wagyu Ramen Osaka Station"
+    },
+    {
+      "name": "도톤보리 와규 스테이크",
+      "nameEn": "Wagyu Steak Kobe Beef Dotonbori",
+      "cat": "와규",
+      "rating": 4.9,
+      "reviews": 193,
+      "area": "shinsaibashi",
+      "menu": "겉은 노릇, 속은 촉촉한 와규 스테이크",
+      "mapQuery": "Wagyu Steak Kobe Beef Dotonbori"
+    },
+    {
+      "name": "우라난바 스시 토후지",
+      "nameEn": "Uranamba Sushi Tofuji",
+      "cat": "스시",
+      "rating": 4.8,
+      "reviews": 2633,
+      "area": "namba",
+      "menu": "제철 생선 초밥과 사시미",
+      "mapQuery": "Uranamba Sushi Tofuji"
+    },
+    {
+      "name": "스시 본본 오사카 난바",
+      "nameEn": "Sushi Bonbon Osaka Namba",
+      "cat": "스시",
+      "rating": 4.8,
+      "reviews": 183,
+      "area": "namba",
+      "menu": "정갈하게 차려내는 계절 초밥",
+      "mapQuery": "Sushi Bonbon Osaka Namba"
+    },
+    {
+      "name": "스시히로",
+      "nameEn": "Sushihiro Ebisunishi",
+      "cat": "스시",
+      "rating": 4.9,
+      "reviews": 635,
+      "area": "far",
+      "menu": "네타가 두툼한 초밥",
+      "mapQuery": "Sushihiro Ebisunishi"
+    },
+    {
+      "name": "야키니쿠 로쿠노미야",
+      "nameEn": "Yakiniku Rokunomiya Shinsaibashi",
+      "cat": "와규",
+      "rating": 4.9,
+      "reviews": 16976,
+      "area": "shinsaibashi",
+      "menu": "고기요리와 와규 육회 한 상",
+      "mapQuery": "Yakiniku Rokunomiya Shinsaibashi"
+    },
+    {
+      "name": "다이보쿠조",
+      "nameEn": "Daibokujou Dotonbori",
+      "cat": "와규",
+      "rating": 4.8,
+      "reviews": 6576,
+      "area": "dotonbori",
+      "menu": "푸짐하게 즐기는 야키니쿠",
+      "mapQuery": "Daibokujou Dotonbori"
+    },
+    {
+      "name": "와규 투 월드와이드",
+      "nameEn": "Wagyu to Worldwide Osaka",
+      "cat": "와규",
+      "rating": 4.9,
+      "reviews": 339,
+      "area": "shinsaibashi",
+      "menu": "와규 패티·아보카도 버거",
+      "mapQuery": "Wagyu to Worldwide Osaka"
+    },
+    {
+      "name": "고베 비프 엠퍼러 스테이크",
+      "nameEn": "KOBE Beef Emperor Steak Osaka",
+      "cat": "와규",
+      "rating": 4.9,
+      "reviews": 244,
+      "area": "amemura",
+      "menu": "철판에 구운 고베규 스테이크",
+      "mapQuery": "KOBE Beef Emperor Steak Osaka"
+    }
   ]
 }
 </script>
@@ -516,6 +929,7 @@
   var esc = function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
   var md = function(d){var p=d.split('-');return (+p[1])+'/'+(+p[2]);};
   var embed = function(q){return 'https://maps.google.com/maps?q='+encodeURIComponent(q)+'&z=15&hl=ko&output=embed';};
+  var GO = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M21.71 11.29l-9-9a1 1 0 0 0-1.42 0l-9 9a1 1 0 0 0 0 1.42l9 9a1 1 0 0 0 1.42 0l9-9a1 1 0 0 0 0-1.42zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5-3.5 3.5z"/></svg>';
   var gdir = function(q){return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q)+'&travelmode=transit';};
   var $ = function(id){return document.getElementById(id);};
 
@@ -558,7 +972,7 @@
           if(it.note) body += '<div class="sub">'+esc(it.note)+'</div>';
           if(it.tags) body += '<div class="tags">'+it.tags.map(function(g){return '<span>'+esc(g)+'</span>';}).join('')+'</div>';
           if(it.optional) body += '<div class="opt">💡 추천 <b>'+esc(it.optional.title)+'</b> ('+esc(it.optional.name)+') · '+esc(it.optional.note)+'</div>';
-          var pin = it.mapQuery ? '<a class="go" target="_blank" rel="noopener" href="'+esc(gdir(it.mapQuery))+'" aria-label="'+esc(it.title)+' 길찾기" title="길찾기"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M21.71 11.29l-9-9a1 1 0 0 0-1.42 0l-9 9a1 1 0 0 0 0 1.42l9 9a1 1 0 0 0 1.42 0l9-9a1 1 0 0 0 0-1.42zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5-3.5 3.5z"/></svg></a>' : '';
+          var pin = it.mapQuery ? '<a class="go" target="_blank" rel="noopener" href="'+esc(gdir(it.mapQuery))+'" aria-label="'+esc(it.title)+' 길찾기" title="길찾기">'+GO+'</a>' : '';
           return '<li'+(it.private?' class="private"':'')+'><div class="row"><div>'+body+'</div>'+pin+'</div></li>';
         }).join('')+'</ul>'
         +(d.warning?'<div class="warn">⚠ '+esc(d.warning)+'</div>':'')
@@ -584,6 +998,31 @@
         +s.items.map(function(x){return '<span>'+esc(x)+'</span>';}).join('')+'</div>'
         +(s.note?'<div class="note">'+esc(s.note)+'</div>':'')+'</div>';}).join('');
     $('food').innerHTML = D.food.map(function(x){return '<span>'+esc(x)+'</span>';}).join('');
+
+    // 맛집: 구역별 목록 + 메뉴 필터, 탭하면 구글맵 길찾기
+    var RS=D.restaurants||[], cats=['전체'];
+    RS.forEach(function(r){ if(cats.indexOf(r.cat)<0) cats.push(r.cat); });
+    $('catnav').innerHTML = cats.map(function(c,i){return '<button type="button" data-cat="'+esc(c)+'"'+(i?'':' class="on"')+'>'+esc(c)+'</button>';}).join('');
+    var S=D.restaurantsSource; if(S) $('fsrc').innerHTML = '출처 <a href="'+esc(S.url)+'" target="_blank" rel="noopener">'+esc(S.title)+'</a> · '+esc(S.note);
+    $('foodlist').innerHTML = D.restaurantAreas.map(function(a){
+      var list = RS.filter(function(r){return r.area===a.id;})
+        .sort(function(x,y){return y.rating-x.rating || y.reviews-x.reviews;});
+      if(!list.length) return '';
+      return '<section class="fsec" data-area="'+a.id+'"><h4>'+esc(a.name)+'<small>'+list.length+'곳</small></h4><ul class="flist">'
+        + list.map(function(r){
+          return '<li data-cat="'+esc(r.cat)+'"><div><div class="fname">'+esc(r.name)+'<em>'+esc(r.cat)+'</em></div>'
+            +'<div class="fsub">'+esc(r.menu)+'</div>'
+            +'<div class="frate"><b>★ '+r.rating.toFixed(1)+'</b> ('+r.reviews.toLocaleString()+') · '+esc(r.nameEn)+'</div></div>'
+            +'<a class="go" target="_blank" rel="noopener" href="'+esc(gdir(r.mapQuery))+'" aria-label="'+esc(r.name)+' 길찾기" title="길찾기">'+GO+'</a></li>';
+        }).join('')+'</ul></section>';
+    }).join('');
+    $('catnav').addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b) return;
+      [].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});
+      var c=b.dataset.cat;
+      document.querySelectorAll('.flist li').forEach(function(li){li.hidden = c!=='전체' && li.dataset.cat!==c;});
+      document.querySelectorAll('.fsec').forEach(function(sec){sec.hidden = !sec.querySelector('li:not([hidden])');});
+    });
 
     // 항공·숙소
     $('flights').innerHTML = F.map(function(f){
