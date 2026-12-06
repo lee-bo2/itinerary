@@ -797,8 +797,31 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
   .chips span{font-size:14px;padding:5px 11px;border-radius:999px;background:var(--gray-100);}
   /* 맛집 */
-  .catnav{position:sticky;top:48px;z-index:30;display:flex;gap:6px;padding:9px 14px;overflow-x:auto;
-    background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);}
+  .fbar{position:sticky;top:48px;z-index:30;background:rgba(255,255,255,.95);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);}
+  .catnav{display:flex;gap:6px;padding:9px 14px 6px;overflow-x:auto;}
+  .frow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 14px 9px;}
+  .frow select{appearance:none;-webkit-appearance:none;font:inherit;font-size:14px;font-weight:700;color:var(--ink);
+    min-height:36px;padding:0 30px 0 12px;border:1px solid var(--gray-200);border-radius:999px;cursor:pointer;
+    background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23666'/%3E%3C/svg%3E") no-repeat right 12px center;}
+  .seg{display:inline-flex;background:var(--gray-100);border-radius:999px;padding:3px;}
+  .seg button{appearance:none;border:0;background:none;cursor:pointer;font-size:13px;font-weight:700;color:var(--gray-600);
+    min-height:30px;padding:0 12px;border-radius:999px;}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12);}
+  .flist li .tap{flex:1;min-width:0;cursor:pointer;}
+  .flist li.hl{background:#fff9db;margin:0 -28px;padding-left:28px;padding-right:28px;}
+  .farea{font-size:12px;font-weight:700;color:var(--gray-400);}
+  .more{display:block;width:calc(100% - 56px);margin:14px 28px 4px;min-height:44px;appearance:none;cursor:pointer;
+    border:1px dashed var(--gray-200);background:#fff;border-radius:12px;font-size:14px;font-weight:700;color:var(--gray-600);}
+  .empty{padding:28px;text-align:center;font-size:14px;color:var(--gray-400);}
+  .near{appearance:none;border:0;cursor:pointer;margin-top:6px;min-height:32px;padding:0 11px;border-radius:999px;
+    font-size:13px;font-weight:800;color:var(--c);background:var(--c-soft);}
+  .checklist{list-style:none;margin-top:2px;}
+  .checklist label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer;border-bottom:1px solid var(--gray-100);}
+  .checklist li:last-child label{border-bottom:0;}
+  .checklist input{width:20px;height:20px;accent-color:#0ca678;flex:0 0 auto;}
+  .checklist input:checked + span{color:var(--gray-400);text-decoration:line-through;}
+  .card h4 small{font-size:13px;font-weight:700;color:var(--gray-400);margin-left:6px;}
   .catnav::-webkit-scrollbar{display:none;}
   .catnav button{flex:0 0 auto;appearance:none;border:0;cursor:pointer;font-size:14px;font-weight:700;color:var(--gray-600);
     padding:7px 14px;border-radius:999px;background:var(--gray-100);white-space:nowrap;}
@@ -842,8 +865,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
   <div class="maintab" id="maintab" role="tablist">
     <button type="button" data-view="plan" class="on">일정</button>
-    <button type="button" data-view="shop">쇼핑·먹방</button>
-    <button type="button" data-view="info">항공·숙소</button>
+    <button type="button" data-view="food">맛집</button>
+    <button type="button" data-view="shop">쇼핑</button>
+    <button type="button" data-view="info">정보</button>
   </div>
 
   <div class="view" id="v-plan">
@@ -853,14 +877,23 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <div class="days" id="days"></div>
   </div>
 
-  <div class="view" id="v-shop" hidden>
-    <div class="sec"><h3>쇼핑 리스트</h3><div id="shopping"></div></div>
-    <div class="sec"><h3>먹고 마실 것</h3><div class="card"><div class="chips" id="food"></div></div></div>
-    <div class="sec" style="padding-bottom:0"><h3>맛집 36 · 구글 평점 4.7+</h3></div>
-    <div class="catnav" id="catnav"></div>
+  <div class="view" id="v-food" hidden>
+    <div class="fbar" id="fbar">
+      <div class="catnav" id="areanav" aria-label="구역"></div>
+      <div class="frow">
+        <select id="fcat" aria-label="메뉴"></select>
+        <div class="seg" id="fsort"><button type="button" data-s="area" class="on">구역별</button><button type="button" data-s="near">가까운 순</button></div>
+      </div>
+    </div>
     <div id="foodmap" role="region" aria-label="맛집 지도"></div>
     <div class="src" id="fsrc"></div>
     <div id="foodlist"></div>
+    <div class="sec"><h3>먹킷리스트</h3><div class="card"><div class="chips" id="food"></div></div></div>
+  </div>
+
+  <div class="view" id="v-shop" hidden>
+    <div class="sec"><h3>쇼핑 체크리스트</h3><div id="shopping"></div>
+      <p class="note" style="font-size:13px;color:var(--gray-400);margin-top:4px">체크한 항목은 이 휴대폰에 저장돼요</p></div>
   </div>
 
   <div class="view" id="v-info" hidden>
@@ -1003,7 +1036,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
             "note": "수요일 휴무"
           },
           "lat": 34.666699,
-          "lng": 135.507051
+          "lng": 135.507051,
+          "foodArea": "namba"
         },
         {
           "time": "14:30",
@@ -1036,7 +1070,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
         },
         {
           "time": "19:00",
-          "title": "저녁 이자카야"
+          "title": "저녁 이자카야",
+          "foodArea": "namba"
         },
         {
           "time": "20:30",
@@ -1076,7 +1111,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
         },
         {
           "time": "12:30",
-          "title": "점심"
+          "title": "점심",
+          "foodArea": "shinsaibashi"
         },
         {
           "time": "14:00",
@@ -1125,7 +1161,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
             "title": "철판구이 도요시마케",
             "name": "鉄板 豊島家",
             "note": "도톤보리, 17:30–22:00, 예약 권장"
-          }
+          },
+          "foodArea": "dotonbori"
         },
         {
           "time": "21:00",
@@ -1164,7 +1201,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
         },
         {
           "time": "13:00",
-          "title": "점심"
+          "title": "점심",
+          "foodArea": "shinsaibashi"
         },
         {
           "time": "14:00",
@@ -1725,19 +1763,21 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
 
   // 탭
-  $('maintab').addEventListener('click',function(e){
-    var b=e.target.closest('button'); if(!b) return;
-    [].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});
-    ['plan','shop','info'].forEach(function(v){$('v-'+v).hidden = v!==b.dataset.view;});
+  function showView(v){
+    [].forEach.call($('maintab').children,function(x){x.classList.toggle('on',x.dataset.view===v);});
+    ['plan','food','shop','info'].forEach(function(k){$('v-'+k).hidden = k!==v;});
     setTimeout(function(){ [planMap,foodMap].forEach(function(m){ if(m) m.invalidateSize(); });
-      if(b.dataset.view==='shop' && foodMap && !foodMap._fitted){ foodMap.fitBounds(foodMap._b,{padding:[30,30]}); foodMap._fitted=1; } },60);
+      if(v==='food') fitFood(); },60);
     window.scrollTo({top:$('maintab').offsetTop,behavior:'smooth'});
+  }
+  $('maintab').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(b) showView(b.dataset.view);
   });
 
 
 
   // ---------- 지도 (Leaflet + OpenStreetMap 타일, 핀 탭 → 구글맵 길찾기) ----------
-  var planMap=null, foodMap=null, foodMarkers=[];
+  var planMap=null, foodMap=null, foodMarkers={};
   var DAYC={1:'#0ca678',2:'#1c7ed6',3:'#e8590c'};
   var CATC={'장어':'#7048e8','돈카츠':'#e8590c','쿠시카츠':'#f08c00','덴푸라':'#d6336c','오코노미야키':'#c92a2a',
             '우동':'#0c8599','라멘':'#2f9e44','스시':'#1c7ed6','와규':'#862e9c','야키토리':'#5c940d'};
@@ -1784,14 +1824,81 @@ svg.leaflet-image-layer.leaflet-interactive path {
     if(!window.L){ $('foodmap').style.display='none'; return; }
     var H=D.hotel, m=foodMap=baseMap('foodmap'), pts=[[H.lat,H.lng]];
     hotelMarker(H).addTo(m);
-    D.restaurants.forEach(function(r){
+    D.restaurants.forEach(function(r,i){
       if(!r.lat) return;
       var mk=L.marker([r.lat,r.lng],{icon:L.divIcon({className:'',html:'<div class="fmk" style="--c:'+(CATC[r.cat]||'#495057')+'"></div>',iconSize:[14,14],iconAnchor:[7,7]})})
         .bindPopup(pop(r.name,r.cat+' · ★'+r.rating.toFixed(1)+' · 숙소에서 '+km(H,r),r.mapQuery)).addTo(m);
-      foodMarkers.push({m:mk,cat:r.cat});
-      if(r.area!=='far') pts.push([r.lat,r.lng]);
+      mk.on('click',function(){ highlight(i,false); });
+      foodMarkers[i]=mk;
     });
-    m._b=pts; m.fitBounds(pts,{padding:[30,30]});
+  }
+
+
+  // ---------- 맛집 목록 ----------
+  var RS=[], HOTEL=null, AREAS=[], FS={area:'all',cat:'전체',sort:'area',showFar:false};
+  var AREA_NAME={}, AREA_SHORT={namba:'난바',dotonbori:'도톤보리',shinsaibashi:'신사이바시',amemura:'아메무라',far:'조금 멀리'};
+  function setArea(a){
+    FS.area=a; if(a==='far') FS.showFar=true;
+    [].forEach.call($('areanav').children,function(x){x.classList.toggle('on',x.dataset.a===a);});
+    renderFood(true);
+  }
+  function visible(){
+    return RS.map(function(r,i){return {r:r,i:i};}).filter(function(x){
+      return (FS.cat==='전체'||x.r.cat===FS.cat) && (FS.area==='all'||x.r.area===FS.area);
+    });
+  }
+  function row(x,showArea){
+    var r=x.r;
+    return '<li data-i="'+x.i+'"><div class="tap" role="button" tabindex="0" aria-label="'+esc(r.name)+' 지도에서 보기">'
+      +'<div class="fname">'+esc(r.name)+'<em>'+esc(r.cat)+'</em></div>'
+      +'<div class="fsub">'+esc(r.menu)+'</div>'
+      +'<div class="frate"><b>★ '+r.rating.toFixed(1)+'</b> ('+r.reviews.toLocaleString()+')'
+      +(r.lat?' · 숙소에서 '+km(HOTEL,r):' · 위치 확인 필요')
+      +(showArea?' · <span class="farea">'+esc(AREA_SHORT[r.area]||'')+'</span>':'')+'</div></div>'
+      +'<a class="go" target="_blank" rel="noopener" href="'+esc(gdir(r.mapQuery))+'" aria-label="'+esc(r.name)+' 길찾기" title="길찾기">'+GO+'</a></li>';
+  }
+  function dist(r){ if(!r.lat) return 1e9; var dx=(r.lng-HOTEL.lng)*Math.cos(HOTEL.lat*Math.PI/180), dy=r.lat-HOTEL.lat; return dx*dx+dy*dy; }
+  function renderFood(refit){
+    AREAS.forEach(function(a){AREA_NAME[a.id]=a.name;});
+    var V=visible(), html='';
+    if(!V.length){ html='<div class="empty">조건에 맞는 맛집이 없어요</div>'; }
+    else if(FS.sort==='near'){
+      V.sort(function(a,b){return dist(a.r)-dist(b.r);});
+      html='<section class="fsec"><ul class="flist">'+V.map(function(x){return row(x,true);}).join('')+'</ul></section>';
+    } else {
+      AREAS.forEach(function(a){
+        var L2=V.filter(function(x){return x.r.area===a.id;}).sort(function(x,y){return y.r.rating-x.r.rating||y.r.reviews-x.r.reviews;});
+        if(!L2.length) return;
+        if(a.id==='far' && FS.area==='all' && !FS.showFar){ html+='<button type="button" class="more">'+esc(a.name)+' '+L2.length+'곳 펼치기</button>'; return; }
+        html+='<section class="fsec"><h4>'+esc(a.name)+'<small>'+L2.length+'곳</small></h4><ul class="flist">'+L2.map(function(x){return row(x,false);}).join('')+'</ul></section>';
+      });
+    }
+    $('foodlist').innerHTML=html;
+    // 지도 핀 동기화
+    if(foodMap){
+      var on={}; V.forEach(function(x){on[x.i]=1;});
+      Object.keys(foodMarkers).forEach(function(i){ if(on[i]) foodMarkers[i].addTo(foodMap); else foodMarkers[i].remove(); });
+      if(refit) fitFood();
+    }
+  }
+  function fitFood(){
+    if(!foodMap) return;
+    var pts=[[HOTEL.lat,HOTEL.lng]];
+    visible().forEach(function(x){ if(x.r.lat && (FS.area!=='all' || x.r.area!=='far' || FS.cat!=='전체')) pts.push([x.r.lat,x.r.lng]); });
+    foodMap.fitBounds(pts,{padding:[30,30],maxZoom:16});
+  }
+  function highlight(i,scroll){
+    var li=document.querySelector('.flist li[data-i="'+i+'"]');
+    [].forEach.call(document.querySelectorAll('.flist li.hl'),function(x){x.classList.remove('hl');});
+    if(li){ li.classList.add('hl'); if(scroll) li.scrollIntoView({block:'center',behavior:'smooth'}); }
+  }
+  function focusFood(i){
+    var r=RS[i], mk=foodMarkers[i];
+    highlight(i,false);
+    if(!mk || !foodMap) return;
+    var y=$('foodmap').getBoundingClientRect().top+window.scrollY-$('maintab').offsetHeight-$('fbar').offsetHeight;
+    window.scrollTo({top:y,behavior:'smooth'});
+    foodMap.setView([r.lat,r.lng],17); mk.openPopup();
   }
 
   function render(D){
@@ -1821,6 +1928,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
           if(it.note) body += '<div class="sub">'+esc(it.note)+'</div>';
           if(it.tags) body += '<div class="tags">'+it.tags.map(function(g){return '<span>'+esc(g)+'</span>';}).join('')+'</div>';
           if(it.optional) body += '<div class="opt">💡 추천 <b>'+esc(it.optional.title)+'</b> ('+esc(it.optional.name)+') · '+esc(it.optional.note)+'</div>';
+          if(it.foodArea) body += '<button type="button" class="near" data-area="'+esc(it.foodArea)+'">🍴 근처 맛집</button>';
           var pin = it.mapQuery ? '<a class="go" target="_blank" rel="noopener" href="'+esc(gdir(it.mapQuery))+'" aria-label="'+esc(it.title)+' 길찾기" title="길찾기">'+GO+'</a>' : '';
           return '<li'+(it.private?' class="private"':'')+'><div class="row"><div>'+body+'</div>'+pin+'</div></li>';
         }).join('')+'</ul>'
@@ -1840,38 +1948,52 @@ svg.leaflet-image-layer.leaflet-interactive path {
     },{rootMargin:'-110px 0px -60% 0px'});
     document.querySelectorAll('.day').forEach(function(s){io.observe(s);});
 
-    // 쇼핑·먹방
-    $('shopping').innerHTML = D.shopping.map(function(s){
-      return '<div class="card"><h4>'+esc(s.emoji)+' '+esc(s.for)+'</h4><div class="chips">'
-        +s.items.map(function(x){return '<span>'+esc(x)+'</span>';}).join('')+'</div>'
-        +(s.note?'<div class="note">'+esc(s.note)+'</div>':'')+'</div>';}).join('');
+    // 쇼핑 체크리스트 (이 기기에 저장)
+    var store={get:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},
+               set:function(k,v){try{ if(v) localStorage.setItem(k,'1'); else localStorage.removeItem(k);}catch(e){}}};
+    function shopCount(card){ var a=card.querySelectorAll('input'), n=0; [].forEach.call(a,function(x){ if(x.checked) n++; });
+      card.querySelector('h4 small').textContent = n+'/'+a.length; }
+    $('shopping').innerHTML = D.shopping.map(function(sh,si){
+      return '<div class="card"><h4>'+esc(sh.emoji)+' '+esc(sh.for)+'<small></small></h4>'
+        +(sh.note?'<div class="note" style="margin:0 0 4px">'+esc(sh.note)+'</div>':'')
+        +'<ul class="checklist">'+sh.items.map(function(x){
+          var k='osaka-shop|'+sh.for+'|'+x;
+          return '<li><label><input type="checkbox" data-k="'+esc(k)+'"'+(store.get(k)?' checked':'')+'><span>'+esc(x)+'</span></label></li>';
+        }).join('')+'</ul></div>';}).join('');
+    [].forEach.call($('shopping').querySelectorAll('.card'),shopCount);
+    $('shopping').addEventListener('change',function(e){
+      var c=e.target; if(c.type!=='checkbox') return; store.set(c.dataset.k,c.checked); shopCount(c.closest('.card'));
+    });
     $('food').innerHTML = D.food.map(function(x){return '<span>'+esc(x)+'</span>';}).join('');
 
-    // 맛집: 구역별 목록 + 메뉴 필터, 탭하면 구글맵 길찾기
-    var RS=D.restaurants||[], cats=['전체'];
+    // 맛집: 구역 · 메뉴 · 정렬 → 목록 + 지도 동기화
+    RS=D.restaurants||[]; HOTEL=H; AREAS=D.restaurantAreas;
+    var cats=['전체'];
     RS.forEach(function(r){ if(cats.indexOf(r.cat)<0) cats.push(r.cat); });
-    $('catnav').innerHTML = cats.map(function(c,i){return '<button type="button" data-cat="'+esc(c)+'"'+(i?'':' class="on"')+'>'+(i?'<i style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px;background:'+(CATC[c]||'#495057')+'"></i>':'')+esc(c)+'</button>';}).join('');
+    $('fcat').innerHTML = cats.map(function(c){return '<option value="'+esc(c)+'">'+(c==='전체'?'메뉴 전체':esc(c))+'</option>';}).join('');
+    $('areanav').innerHTML = '<button type="button" data-a="all" class="on">전체</button>'
+      + AREAS.map(function(a){return '<button type="button" data-a="'+a.id+'">'+esc(AREA_SHORT[a.id]||a.name)+'</button>';}).join('');
     var S=D.restaurantsSource; if(S) $('fsrc').innerHTML = '출처 <a href="'+esc(S.url)+'" target="_blank" rel="noopener">'+esc(S.title)+'</a> · '+esc(S.note);
-    $('foodlist').innerHTML = D.restaurantAreas.map(function(a){
-      var list = RS.filter(function(r){return r.area===a.id;})
-        .sort(function(x,y){return y.rating-x.rating || y.reviews-x.reviews;});
-      if(!list.length) return '';
-      return '<section class="fsec" data-area="'+a.id+'"><h4>'+esc(a.name)+'<small>'+list.length+'곳</small></h4><ul class="flist">'
-        + list.map(function(r){
-          return '<li data-cat="'+esc(r.cat)+'"><div><div class="fname">'+esc(r.name)+'<em>'+esc(r.cat)+'</em></div>'
-            +'<div class="fsub">'+esc(r.menu)+'</div>'
-            +'<div class="frate"><b>★ '+r.rating.toFixed(1)+'</b> ('+r.reviews.toLocaleString()+')'+(r.lat?' · 숙소에서 '+km(H,r):'')+'</div></div>'
-            +'<a class="go" target="_blank" rel="noopener" href="'+esc(gdir(r.mapQuery))+'" aria-label="'+esc(r.name)+' 길찾기" title="길찾기">'+GO+'</a></li>';
-        }).join('')+'</ul></section>';
-    }).join('');
     initFoodMap(D);
-    $('catnav').addEventListener('click',function(e){
+    renderFood();
+    $('areanav').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; setArea(b.dataset.a); });
+    $('fcat').addEventListener('change',function(){ FS.cat=this.value; renderFood(true); });
+    $('fsort').addEventListener('click',function(e){
       var b=e.target.closest('button'); if(!b) return;
-      [].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});
-      var c=b.dataset.cat;
-      document.querySelectorAll('.flist li').forEach(function(li){li.hidden = c!=='전체' && li.dataset.cat!==c;});
-      document.querySelectorAll('.fsec').forEach(function(sec){sec.hidden = !sec.querySelector('li:not([hidden])');});
-      foodMarkers.forEach(function(x){ var on = c==='전체' || x.cat===c; if(on) x.m.addTo(foodMap); else x.m.remove(); });
+      [].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);}); FS.sort=b.dataset.s; renderFood(false);
+    });
+    $('foodlist').addEventListener('click',function(e){
+      if(e.target.closest('.go')) return;
+      var mo=e.target.closest('.more'); if(mo){ FS.showFar=true; renderFood(false); return; }
+      var t=e.target.closest('.tap'); if(t) focusFood(+t.parentNode.dataset.i);
+    });
+    $('foodlist').addEventListener('keydown',function(e){
+      var t=e.target.closest('.tap'); if(t && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); focusFood(+t.parentNode.dataset.i); }
+    });
+    // 일정 → 근처 맛집
+    $('days').addEventListener('click',function(e){
+      var b=e.target.closest('.near'); if(!b) return;
+      setArea(b.dataset.area); showView('food');
     });
 
     // 항공·숙소
