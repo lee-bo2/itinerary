@@ -1736,7 +1736,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
 
 
-  // ---------- 지도 (Leaflet + CARTO 타일, 핀 탭 → 구글맵 길찾기) ----------
+  // ---------- 지도 (Leaflet + OpenStreetMap 타일, 핀 탭 → 구글맵 길찾기) ----------
   var planMap=null, foodMap=null, foodMarkers=[];
   var DAYC={1:'#0ca678',2:'#1c7ed6',3:'#e8590c'};
   var CATC={'장어':'#7048e8','돈카츠':'#e8590c','쿠시카츠':'#f08c00','덴푸라':'#d6336c','오코노미야키':'#c92a2a',
@@ -1748,8 +1748,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
     +'<a href="'+esc(gdir(q))+'" target="_blank" rel="noopener">구글맵 길찾기 →</a></div>';}
   function baseMap(id){
     var m=L.map(id,{scrollWheelZoom:false,zoomControl:true,tap:true});
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-      {attribution:'© OpenStreetMap © CARTO',maxZoom:19}).addTo(m);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+      {attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(m);
     return m;
   }
   function hotelMarker(H){

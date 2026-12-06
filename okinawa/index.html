@@ -394,8 +394,8 @@
       {n:"파인애플파크", lat:26.6166, lng:127.9709, c:"#f76707", dir:"right", g:"ナゴパイナップルパーク 나고 파인애플파크"}
     ];
     var map = L.map('map',{scrollWheelZoom:false,zoomControl:true});
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{
-      attribution:'© OpenStreetMap © CARTO', maxZoom:18
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+      attribution:'© OpenStreetMap contributors', maxZoom:18
     }).addTo(map);
 
     var bounds=[];
@@ -633,8 +633,8 @@
     function initMapOnce(){
       if(fmap || !window.L) return;
       fmap = L.map('foodmap', {scrollWheelZoom:false, zoomControl:true});
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution:'© OpenStreetMap © CARTO', maxZoom:18
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution:'© OpenStreetMap contributors', maxZoom:18
       }).addTo(fmap);
       drawMap();
       setTimeout(function(){ fmap.invalidateSize(); drawMap(); }, 120);
