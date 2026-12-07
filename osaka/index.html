@@ -1295,7 +1295,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   "restaurantsSource": {
     "title": "오사카 구글맵 4.7+ 맛집 36곳",
     "url": "https://www.instagram.com/p/DdRCof9gWjq/",
-    "note": "평점·리뷰 수는 게시물 기준"
+    "note": "평점·리뷰 수는 게시물 기준",
+    "note2": "디저트·카페 6곳은 웹 검색으로 추가 (평점 없음)"
   },
   "restaurantAreas": [
     {
@@ -1749,6 +1750,73 @@ svg.leaflet-image-layer.leaflet-interactive path {
       "mapQuery": "KOBE Beef Emperor Steak Osaka",
       "lat": 34.669418,
       "lng": 135.499908
+    },
+    {
+      "name": "리쿠로 오지상노 미세 난바본점",
+      "nameEn": "Rikuro Ojisan no Mise Namba",
+      "cat": "디저트",
+      "area": "namba",
+      "menu": "갓 구운 흔들흔들 치즈케이크 (포장)",
+      "mapQuery": "りくろーおじさんの店 なんば本店",
+      "lat": 34.666092,
+      "lng": 135.50148,
+      "extra": true
+    },
+    {
+      "name": "홋쿄쿠 아이스캔디",
+      "nameEn": "Hokkyoku Ice Candy Namba",
+      "cat": "디저트",
+      "area": "namba",
+      "menu": "1945년부터 이어온 난바 명물 아이스캔디",
+      "mapQuery": "北極 アイスキャンデー 難波",
+      "lat": 34.665817,
+      "lng": 135.501175,
+      "extra": true
+    },
+    {
+      "name": "순킷사 아메리칸",
+      "nameEn": "Junkissa American Dotonbori",
+      "cat": "디저트",
+      "area": "dotonbori",
+      "menu": "레트로 다방의 폭신한 핫케이크·커피",
+      "mapQuery": "純喫茶アメリカン 道頓堀",
+      "lat": 34.668373,
+      "lng": 135.503113,
+      "extra": true,
+      "note": "목요일 월 3회 휴무 (12/17 목 휴무 가능성)"
+    },
+    {
+      "name": "메오토젠자이",
+      "nameEn": "Meoto Zenzai Hozenji",
+      "cat": "디저트",
+      "area": "dotonbori",
+      "menu": "법선사 골목의 단팥죽(젠자이), 한 상에 두 그릇",
+      "mapQuery": "夫婦善哉 法善寺",
+      "lat": 34.667759,
+      "lng": 135.502304,
+      "extra": true
+    },
+    {
+      "name": "시아와세노 팬케이크 신사이바시",
+      "nameEn": "A Happy Pancake Shinsaibashi",
+      "cat": "디저트",
+      "area": "amemura",
+      "menu": "수플레 팬케이크 · 줄 서는 곳",
+      "mapQuery": "幸せのパンケーキ 心斎橋店",
+      "lat": 34.671879,
+      "lng": 135.498749,
+      "extra": true
+    },
+    {
+      "name": "LiLo 커피 로스터스",
+      "nameEn": "LiLo Coffee Roasters Osaka",
+      "cat": "카페",
+      "area": "amemura",
+      "menu": "아메무라 로스터리 커피",
+      "mapQuery": "LiLo Coffee Roasters 西心斎橋",
+      "lat": 34.674141,
+      "lng": 135.497971,
+      "extra": true
     }
   ]
 }
@@ -1780,7 +1848,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   var planMap=null, foodMap=null, foodMarkers={};
   var DAYC={1:'#0ca678',2:'#1c7ed6',3:'#e8590c'};
   var CATC={'장어':'#7048e8','돈카츠':'#e8590c','쿠시카츠':'#f08c00','덴푸라':'#d6336c','오코노미야키':'#c92a2a',
-            '우동':'#0c8599','라멘':'#2f9e44','스시':'#1c7ed6','와규':'#862e9c','야키토리':'#5c940d'};
+            '우동':'#0c8599','라멘':'#2f9e44','스시':'#1c7ed6','와규':'#862e9c','야키토리':'#5c940d','디저트':'#f06595','카페':'#8d6e63'};
   function km(a,b){var R=6371,t=Math.PI/180,dLa=(b.lat-a.lat)*t,dLo=(b.lng-a.lng)*t;
     var x=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dLo/2)*Math.sin(dLo/2);
     var d=2*R*Math.asin(Math.sqrt(x)); return d<1?Math.round(d*1000/50)*50+'m':d.toFixed(1)+'km';}
@@ -1827,7 +1895,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     D.restaurants.forEach(function(r,i){
       if(!r.lat) return;
       var mk=L.marker([r.lat,r.lng],{icon:L.divIcon({className:'',html:'<div class="fmk" style="--c:'+(CATC[r.cat]||'#495057')+'"></div>',iconSize:[14,14],iconAnchor:[7,7]})})
-        .bindPopup(pop(r.name,r.cat+' · ★'+r.rating.toFixed(1)+' · 숙소에서 '+km(H,r),r.mapQuery)).addTo(m);
+        .bindPopup(pop(r.name,r.cat+(r.rating?' · ★'+r.rating.toFixed(1):'')+' · 숙소에서 '+km(H,r),r.mapQuery)).addTo(m);
       mk.on('click',function(){ highlight(i,false); });
       foodMarkers[i]=mk;
     });
@@ -1852,8 +1920,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
     return '<li data-i="'+x.i+'"><div class="tap" role="button" tabindex="0" aria-label="'+esc(r.name)+' 지도에서 보기">'
       +'<div class="fname">'+esc(r.name)+'<em>'+esc(r.cat)+'</em></div>'
       +'<div class="fsub">'+esc(r.menu)+'</div>'
-      +'<div class="frate"><b>★ '+r.rating.toFixed(1)+'</b> ('+r.reviews.toLocaleString()+')'
-      +(r.lat?' · 숙소에서 '+km(HOTEL,r):' · 위치 확인 필요')
+      +(r.note?'<div class="fsub" style="color:#c92a2a">⚠ '+esc(r.note)+'</div>':'')
+      +'<div class="frate">'+(r.rating?'<b>★ '+r.rating.toFixed(1)+'</b> ('+r.reviews.toLocaleString()+') · ':'')
+      +(r.lat?'숙소에서 '+km(HOTEL,r):'위치 확인 필요')
       +(showArea?' · <span class="farea">'+esc(AREA_SHORT[r.area]||'')+'</span>':'')+'</div></div>'
       +'<a class="go" target="_blank" rel="noopener" href="'+esc(gdir(r.mapQuery))+'" aria-label="'+esc(r.name)+' 길찾기" title="길찾기">'+GO+'</a></li>';
   }
@@ -1867,7 +1936,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       html='<section class="fsec"><ul class="flist">'+V.map(function(x){return row(x,true);}).join('')+'</ul></section>';
     } else {
       AREAS.forEach(function(a){
-        var L2=V.filter(function(x){return x.r.area===a.id;}).sort(function(x,y){return y.r.rating-x.r.rating||y.r.reviews-x.r.reviews;});
+        var L2=V.filter(function(x){return x.r.area===a.id;}).sort(function(x,y){return (y.r.rating||0)-(x.r.rating||0)||(y.r.reviews||0)-(x.r.reviews||0);});
         if(!L2.length) return;
         if(a.id==='far' && FS.area==='all' && !FS.showFar){ html+='<button type="button" class="more">'+esc(a.name)+' '+L2.length+'곳 펼치기</button>'; return; }
         html+='<section class="fsec"><h4>'+esc(a.name)+'<small>'+L2.length+'곳</small></h4><ul class="flist">'+L2.map(function(x){return row(x,false);}).join('')+'</ul></section>';
@@ -1973,7 +2042,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     $('fcat').innerHTML = cats.map(function(c){return '<option value="'+esc(c)+'">'+(c==='전체'?'메뉴 전체':esc(c))+'</option>';}).join('');
     $('areanav').innerHTML = '<button type="button" data-a="all" class="on">전체</button>'
       + AREAS.map(function(a){return '<button type="button" data-a="'+a.id+'">'+esc(AREA_SHORT[a.id]||a.name)+'</button>';}).join('');
-    var S=D.restaurantsSource; if(S) $('fsrc').innerHTML = '출처 <a href="'+esc(S.url)+'" target="_blank" rel="noopener">'+esc(S.title)+'</a> · '+esc(S.note);
+    var S=D.restaurantsSource; if(S) $('fsrc').innerHTML = '출처 <a href="'+esc(S.url)+'" target="_blank" rel="noopener">'+esc(S.title)+'</a> · '+esc(S.note)+(S.note2?'<br>'+esc(S.note2):'');
     initFoodMap(D);
     renderFood();
     $('areanav').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; setArea(b.dataset.a); });
