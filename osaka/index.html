@@ -1127,7 +1127,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       "date": "2026-12-16",
       "weekday": "수",
       "emoji": "🛍️",
-      "title": "패션·화장품 쇼핑 + 크리스마스 야경",
+      "title": "쇼핑 + 오사카성 + 크리스마스 야경",
       "items": [
         {
           "time": "09:30",
@@ -1159,22 +1159,36 @@ svg.leaflet-image-layer.leaflet-interactive path {
           ],
           "mapQuery": "三角公園 アメリカ村",
           "lat": 34.672098,
-          "lng": 135.497928
+          "lng": 135.497928,
+          "end": "14:45"
         },
         {
-          "time": "15:30",
-          "title": "호리에 오렌지스트리트",
+          "time": "15:00",
+          "end": "16:30",
+          "title": "오사카성",
+          "note": "천수각 입장 16:30까지로 잡음 (출처마다 17:00/18:00 마감) · 입장료 1,200엔",
           "tags": [
-            "편집숍",
-            "소품숍"
+            "천수각",
+            "니시노마루 정원",
+            "노을 16:50경"
           ],
-          "mapQuery": "オレンジストリート 堀江",
-          "lat": 34.670782,
-          "lng": 135.494657
+          "mapQuery": "大阪城天守閣",
+          "lat": 34.687315,
+          "lng": 135.526201
         },
         {
-          "time": "17:00",
-          "title": "카페 타임"
+          "time": "16:45",
+          "title": "기타하마 강변 카페",
+          "note": "성 → 덴마바시 → 기타하마 · 일루미네이션 바로 건너편",
+          "tags": [
+            "MOTO COFFEE",
+            "브루클린 로스팅",
+            "기타하마 레트로"
+          ],
+          "mapQuery": "MOTO COFFEE 北浜",
+          "lat": 34.692017,
+          "lng": 135.506439,
+          "foodArea": "kitahama"
         },
         {
           "time": "17:30",
@@ -1332,7 +1346,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     "title": "오사카 구글맵 4.7+ 맛집 36곳",
     "url": "https://www.instagram.com/p/DdRCof9gWjq/",
     "note": "평점·리뷰 수는 게시물 기준",
-    "note2": "디저트·카페 6곳은 웹 검색으로 추가 (평점 없음)"
+    "note2": "디저트·카페 9곳은 웹 검색으로 추가 (평점 없음)"
   },
   "restaurantAreas": [
     {
@@ -1350,6 +1364,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
     {
       "id": "amemura",
       "name": "아메무라·니시신사이바시"
+    },
+    {
+      "id": "kitahama",
+      "name": "기타하마·나카노시마 (12/16 오후)"
     },
     {
       "id": "far",
@@ -1853,6 +1871,41 @@ svg.leaflet-image-layer.leaflet-interactive path {
       "lat": 34.674141,
       "lng": 135.497971,
       "extra": true
+    },
+    {
+      "name": "모토 커피",
+      "nameEn": "MOTO COFFEE Kitahama",
+      "cat": "카페",
+      "area": "kitahama",
+      "menu": "강변 테라스석이 있는 3층 카페",
+      "mapQuery": "MOTO COFFEE 北浜",
+      "lat": 34.692017,
+      "lng": 135.506439,
+      "extra": true
+    },
+    {
+      "name": "브루클린 로스팅 컴퍼니 기타하마",
+      "nameEn": "Brooklyn Roasting Company Kitahama",
+      "cat": "카페",
+      "area": "kitahama",
+      "menu": "뉴욕 로스터리의 일본 1호 路面店",
+      "mapQuery": "Brooklyn Roasting Company 北浜",
+      "lat": 34.692139,
+      "lng": 135.504898,
+      "extra": true,
+      "note": "영업 ~18:30 (주말 10:00~)"
+    },
+    {
+      "name": "기타하마 레트로",
+      "nameEn": "Kitahama Retro",
+      "cat": "카페",
+      "area": "kitahama",
+      "menu": "1912년 건물의 영국식 홍차·스콘",
+      "mapQuery": "北浜レトロ",
+      "lat": 34.691673,
+      "lng": 135.507431,
+      "extra": true,
+      "note": "현금만 · 2층 예약 불가"
     }
   ]
 }
@@ -1940,7 +1993,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
   // ---------- 맛집 목록 ----------
   var RS=[], HOTEL=null, AREAS=[], FS={area:'all',cat:'전체',sort:'area',showFar:false};
-  var AREA_NAME={}, AREA_SHORT={namba:'난바',dotonbori:'도톤보리',shinsaibashi:'신사이바시',amemura:'아메무라',far:'조금 멀리'};
+  var AREA_NAME={}, AREA_SHORT={namba:'난바',dotonbori:'도톤보리',shinsaibashi:'신사이바시',amemura:'아메무라',kitahama:'기타하마',far:'조금 멀리'};
   function setArea(a){
     FS.area=a; if(a==='far') FS.showFar=true;
     [].forEach.call($('areanav').children,function(x){x.classList.toggle('on',x.dataset.a===a);});
@@ -1989,7 +2042,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   function fitFood(){
     if(!foodMap) return;
     var pts=[[HOTEL.lat,HOTEL.lng]];
-    visible().forEach(function(x){ if(x.r.lat && (FS.area!=='all' || x.r.area!=='far' || FS.cat!=='전체')) pts.push([x.r.lat,x.r.lng]); });
+    visible().forEach(function(x){ if(x.r.lat && (FS.area!=='all' || (x.r.area!=='far' && x.r.area!=='kitahama') || FS.cat!=='전체')) pts.push([x.r.lat,x.r.lng]); });
     foodMap.fitBounds(pts,{padding:[30,30],maxZoom:16});
   }
   function highlight(i,scroll){
